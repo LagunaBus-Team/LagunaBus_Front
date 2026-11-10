@@ -4,6 +4,15 @@
   background: #fff;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+
+  --color-rojo:     #C1272D;
+  --color-azul:     #003DA5;
+  --color-celeste:  #00A8E8;
+  --color-amarillo: #FFD100;
+  --color-verde:    #4CAF50;
+  --color-crema:    #F5E6D3;
+  --color-oscuro:   #333333;
+  --color-gris:     #666666;
 }
 
 body {
