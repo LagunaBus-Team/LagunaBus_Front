@@ -4,6 +4,8 @@ import { useAuth } from './hooks/useAuth';
 import RutaProtegida from './componnents/common/RutaProtegida';
 import Login from './pages/Login';
 import Registro from './pages/Registro';
+import Rutas from './pages/Rutas';
+import AdminRutas from './pages/AdminRutas';
 
 function InicioPage() {
   const { usuario, logout } = useAuth();
@@ -47,6 +49,15 @@ export default function App() {
 
         <Route path="/login"    element={<Login />} />
         <Route path="/registro" element={<Registro />} />
+        <Route path="/rutas" element={<Rutas />} />
+        <Route
+          path="/admin/rutas"
+          element={(
+            <RutaProtegida requiereRol={['admin']} destinoSinRol="/login">
+              <AdminRutas />
+            </RutaProtegida>
+          )}
+        />
 
         <Route
           path="/inicio"
