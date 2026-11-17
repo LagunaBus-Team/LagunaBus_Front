@@ -128,6 +128,9 @@ function Login() {
               <span>¿No tienes cuenta? </span>
               <Link to="/registro" className="auth-link">Regístrate aquí</Link>
             </div>
+            <div className="auth-footer">
+              <Link to="/rutas" className="auth-link">Consultar rutas sin iniciar sesión</Link>
+            </div>
           </form>
         </div>
       </div>

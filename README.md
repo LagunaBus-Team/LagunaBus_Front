@@ -14,7 +14,18 @@ npm ci
 npm run dev
 ```
 
-`VITE_API_BASE_URL` está reservada para la integración futura con el backend y todavía no la consume la interfaz; no necesitas crear `.env` para ejecutar este scaffold. Las variables `VITE_*` son públicas y nunca deben contener secretos.
+La consulta y gestión de rutas usa `VITE_API_URL` como origen del backend (por ejemplo, `http://localhost:3000`; no agregues `/api/v1`). La interfaz concatena las rutas reales bajo `/api/v1/rutas`. El servicio de autenticación existente usa `VITE_API_BASE_URL` y, si no se define, apunta a `http://localhost:3000/api/v1`. Las variables `VITE_*` son públicas y nunca deben contener secretos.
+
+Para desarrollo local, copia `.env.example` a `.env.local` y ajusta las URLs si el backend escucha en otro origen.
+
+## Consulta y gestión de rutas (CM-28)
+
+- `/rutas`: catálogo público conectado a `GET /api/v1/rutas?activo=true` y `GET /api/v1/rutas/:id`; solo solicita rutas activas.
+- `/admin/rutas`: requiere una sesión válida con rol `admin` (incluye `route_admin` según el rol principal del backend); sin sesión válida o sin el rol, redirige a `/login`. El directorio consulta `GET /api/v1/rutas` sin filtro para mostrar rutas activas e inactivas y permite crear (`POST`), editar (`PATCH`) y desactivar (`DELETE`) rutas con los campos que valida el backend.
+- Las vistas omiten campos vacíos, UUID y fecha de creación de las fichas visibles al usuario; mientras esperan respuestas muestran skeletons con shimmer.
+- Las escrituras requieren token Bearer y autorización `route_admin` en el backend. `DELETE` realiza una desactivación lógica (`activo: false`), no un borrado físico.
+- El contrato de rutas no incluye zona, paradas, teléfonos ni unidades; esas secciones de demostración se retiraron en lugar de presentarlas como datos reales.
+- Configura `VITE_API_URL` con el origen del backend y permite el origen del Front en `CORS_ORIGIN`. No se añade fallback a datos mock si la API falla.
 
 ## Comprobación
 
