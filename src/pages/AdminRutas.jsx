@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import logoLetras from '../assets/images/logo-letras.svg';
 import SkeletonLoader from '../components/SkeletonLoader.jsx';
+import { useAuth } from '../hooks/useAuth.js';
 import { apiRutas } from '../services/apiRutas.js';
 import '../styles/rutas.css';
 
@@ -112,6 +113,7 @@ function crearPayload(valores) {
 }
 
 function AdminRutas() {
+  const { usuario } = useAuth();
   const [rutas, setRutas] = useState([]);
   const [rutaSeleccionada, setRutaSeleccionada] = useState('');
   const [ruta, setRuta] = useState(null);
@@ -174,6 +176,13 @@ function AdminRutas() {
       && (!termino || `${item.numero ?? ''} ${item.nombre}`.toLocaleLowerCase('es').includes(termino))
     ));
   }, [busqueda, filtro, rutas]);
+  const fechaUltimaRuta = useMemo(() => {
+    const fechas = rutas
+      .map((item) => Date.parse(item.fecha_creacion))
+      .filter(Number.isFinite);
+    if (!fechas.length) return '';
+    return new Date(Math.max(...fechas)).toLocaleDateString('es-MX');
+  }, [rutas]);
 
   function abrirNuevaRuta() {
     setValores(crearValoresFormulario(null));
@@ -272,7 +281,7 @@ function AdminRutas() {
         </nav>
         <div className="rutas-admin__profile">
           <span className="rutas-admin__avatar" aria-hidden="true">LB</span>
-          <span><strong>Gestión de rutas</strong><small>Permisos validados por el backend</small></span>
+          <span><strong>{usuario?.nombre}</strong><small>Coordinador de Tránsito</small></span>
         </div>
       </aside>
 
@@ -280,19 +289,17 @@ function AdminRutas() {
         <header className="rutas-admin__header">
           <div>
             <h1>Gestión de Rutas</h1>
-            <p>Directorio y ficha recibidos del servicio de rutas.</p>
+            <p>Captura y edición de rutas, paradas y unidades del transporte público de Torreón</p>
           </div>
-          <span className="rutas-admin__availability"><i /> API de rutas</span>
+          <span className="rutas-admin__availability"><i /> Sistema disponible</span>
         </header>
 
         <main className="rutas-admin__content">
-          <p className="rutas-api-message" role="note">
-            Las operaciones de escritura requieren autenticación y el rol <code>route_admin</code>.
-            El endpoint DELETE desactiva la ruta; no la elimina físicamente.
-          </p>
-
           <div className="rutas-admin__directory-heading">
-            <div><h2>Directorio de rutas</h2><p>{rutasVisibles.length} rutas · datos del backend</p></div>
+            <div>
+              <h2>Directorio de rutas</h2>
+              <p>{rutasVisibles.length} rutas registradas · Última actualización: {fechaUltimaRuta}</p>
+            </div>
             <div className="rutas-admin__actions">
               <button
                 className="rutas-button rutas-button--primary"
@@ -473,7 +480,6 @@ function AdminRutas() {
           </div>
         </main>
 
-        <footer className="rutas-admin__footer"><span>Gestión conectada a /api/v1/rutas</span><Link to="/rutas">Volver a consulta pública</Link></footer>
       </div>
     </div>
   );

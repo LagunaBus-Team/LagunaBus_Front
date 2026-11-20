@@ -180,7 +180,6 @@ function Rutas() {
         </Link>
         <nav className="rutas-public__nav" aria-label="Navegación principal">
           <a className="is-current" href="#directorio">Rutas</a>
-          <Link to="/admin/rutas">Gestión de rutas</Link>
           <Link className="rutas-public__login" to="/login">Iniciar sesión</Link>
         </nav>
       </header>
@@ -188,7 +187,6 @@ function Rutas() {
       <main className="rutas-public__main">
         <section className="rutas-hero">
           <div>
-            <span className="rutas-eyebrow">Consulta pública</span>
             <h1>Encuentra tu ruta</h1>
             <p>Busca rutas y consulta los datos disponibles en el servicio.</p>
           </div>
@@ -303,10 +301,6 @@ function Rutas() {
         </section>
       </main>
 
-      <footer className="rutas-public__footer">
-        <span>LagunaBus · Datos recibidos desde el backend</span>
-        <Link to="/admin/rutas">Abrir gestión de rutas</Link>
-      </footer>
     </div>
   );
 }
