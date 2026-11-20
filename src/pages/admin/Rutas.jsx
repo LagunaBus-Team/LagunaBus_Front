@@ -142,6 +142,13 @@ export default function Rutas() {
       && (!t || `${r.numero ?? ''} ${r.nombre}`.toLocaleLowerCase('es').includes(t))
     );
   }, [busqueda, filtro, rutas]);
+  const fechaUltimaRuta = useMemo(() => {
+    const fechas = rutas
+      .map(r => Date.parse(r.fecha_creacion))
+      .filter(Number.isFinite);
+    if (!fechas.length) return '';
+    return new Date(Math.max(...fechas)).toLocaleDateString('es-MX');
+  }, [rutas]);
 
   function seleccionar(item) {
     setModoForm(false); setCreando(false); setError(''); setErrorForm('');
@@ -195,7 +202,7 @@ export default function Rutas() {
         <div>
           <h2 style={{ margin:0, fontSize:'1.1rem', fontWeight:700 }}>Directorio operativo</h2>
           <p style={{ margin:'3px 0 0', fontSize:'0.8rem', color:'var(--route-navy-soft,#5B6B82)' }}>
-            {rutas.length} rutas · {conteoActivas} activas
+            {rutas.length} rutas registradas · {conteoActivas} activas · Última actualización: {fechaUltimaRuta}
           </p>
         </div>
         <div className="rutas-admin__actions">

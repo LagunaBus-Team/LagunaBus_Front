@@ -19,7 +19,7 @@ function IconoMenu()      { return <svg {...svgProps} width="20" height="20"><li
 
 const TITULOS = {
   '/admin':         { titulo: 'Dashboard General',  sub: 'Resumen general del sistema LagunaBus' },
-  '/admin/rutas':   { titulo: 'Gestión de Rutas',   sub: 'Administración de rutas del transporte público de Torreón' },
+  '/admin/rutas':   { titulo: 'Gestión de Rutas',   sub: 'Captura y edición de rutas, paradas y unidades del transporte público de Torreón' },
   '/admin/paradas': { titulo: 'Gestión de Paradas', sub: 'Captura y edición de paradas y su asignación a rutas' },
 };
 
@@ -80,7 +80,7 @@ export default function AdminLayout() {
           <div className="sidebar-avatar">{iniciales}</div>
           <div className="sidebar-usuario-info">
             <div className="sidebar-usuario-nombre">{usuario?.nombre ?? usuario?.correo}</div>
-            <div className="sidebar-usuario-rol">Administrador</div>
+            <div className="sidebar-usuario-rol">Coordinador de Tránsito</div>
           </div>
           <button className="btn-logout" onClick={handleLogout} aria-label="Cerrar sesión">
             <IconoSalir />
