@@ -400,8 +400,8 @@
 .rutas-admin__route { display: flex; align-items: center; gap: 10px; padding: 9px; border: 1px solid var(--route-blue-border); border-radius: 9px; background: var(--route-cream); color: var(--route-navy); text-align: left; }
 .rutas-admin__route:hover { border-color: var(--route-red); }
 .rutas-admin__route.is-active { border-color: var(--route-red); background: var(--route-red); color: var(--route-white); }
-.rutas-admin__route-code { width: 34px; height: 34px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 7px; background: var(--route-blue); color: var(--route-white); font-size: 9px; font-weight: 700; }
-.rutas-admin__route.is-active .rutas-admin__route-code { background: var(--route-yellow); color: var(--route-navy); }
+.rutas-admin__route-code { width: 34px; height: 34px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 7px; background: #5FA0D9; color: #fff; font-size: 9px; font-weight: 700; }
+.rutas-admin__route.is-active .rutas-admin__route-code { background: #F2E750; color: #0f2a55; }
 .rutas-admin__route strong,
 .rutas-admin__route small { display: block; }
 .rutas-admin__route strong { font-size: 10px; }
@@ -597,6 +597,21 @@
 
 .rutas-route-form .rutas-field {
   min-width: 0;
+}
+
+.rutas-field-valor {
+  min-height: 37px;
+  margin-top: 5px;
+  padding: 0 9px;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--route-blue-border);
+  border-radius: 8px;
+  background: var(--route-cream);
+  color: var(--route-navy);
+  font-size: 11px;
+  font-weight: 400;
+  user-select: text;
 }
 
 .rutas-route-form input:not([type="checkbox"]),
