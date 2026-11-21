@@ -26,7 +26,7 @@ function IconoOjo({ visible }) {
 const DOMINIOS = ['gmail.com', 'hotmail.com', 'outlook.com', 'yahoo.com', 'icloud.com'];
 
 const REGLAS = [
-  { id: 'length',  label: 'Mínimo 12 caracteres',                 test: v => v.length >= 12 },
+  { id: 'length',  label: 'Mínimo 8 caracteres',                 test: v => v.length >= 8 },
   { id: 'upper',   label: 'Al menos una mayúscula (A–Z)',          test: v => /[A-Z]/.test(v) },
   { id: 'lower',   label: 'Al menos una minúscula (a–z)',          test: v => /[a-z]/.test(v) },
   { id: 'number',  label: 'Al menos un número (0–9)',              test: v => /[0-9]/.test(v) },
@@ -48,7 +48,7 @@ function generarContrasenaAleatoria() {
   const nums  = '23456789';
   const esp   = '!@#$%&*-_+=?';
   const todos = mayus + minus + nums + esp;
-  const lon   = 15 + Math.floor(Math.random() * 4);
+  const lon   = 8 + Math.floor(Math.random() * 4); 
   const arr   = new Uint32Array(lon);
   crypto.getRandomValues(arr);
   const chars = [

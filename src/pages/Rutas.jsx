@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import logoLetras from '../assets/images/logo-letras.svg';
+import MapaRuta from '../components/MapaRuta.jsx';
 import SkeletonLoader from '../components/SkeletonLoader.jsx';
+import { apiRouteStops } from '../services/apiRouteStops.js';
 import { apiRutas } from '../services/apiRutas.js';
 import '../styles/rutas.css';
 
@@ -66,6 +68,9 @@ function Rutas() {
   const [errorDetalle, setErrorDetalle] = useState('');
   const [rutaSeleccionada, setRutaSeleccionada] = useState('');
   const [ruta, setRuta] = useState(null);
+  const [paradasRuta, setParadasRuta] = useState([]);
+  const [cargandoParadas, setCargandoParadas] = useState(false);
+  const [errorParadas, setErrorParadas] = useState('');
   const [busqueda, setBusqueda] = useState('');
   const [tarifa, setTarifa] = useState('todas');
   const [horario, setHorario] = useState('todos');
@@ -122,6 +127,35 @@ function Rutas() {
     return () => controller.abort();
   }, [rutaSeleccionada]);
 
+  useEffect(() => {
+    if (!rutaSeleccionada) {
+      setParadasRuta([]);
+      setErrorParadas('');
+      setCargandoParadas(false);
+      return undefined;
+    }
+
+    const controller = new AbortController();
+    setParadasRuta([]);
+    setErrorParadas('');
+    setCargandoParadas(true);
+    apiRouteStops.paradasDeRuta(rutaSeleccionada, { signal: controller.signal })
+      .then((resultado) => {
+        if (!Array.isArray(resultado)) {
+          throw new Error('La respuesta del backend para las paradas no tiene el formato esperado.');
+        }
+        setParadasRuta([...resultado].sort((a, b) => a.orden - b.orden));
+      })
+      .catch((err) => {
+        if (!controller.signal.aborted) setErrorParadas(err.message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setCargandoParadas(false);
+      });
+
+    return () => controller.abort();
+  }, [rutaSeleccionada]);
+
   const rutasVisibles = useMemo(() => {
     const termino = busqueda.trim().toLocaleLowerCase('es');
     const resultados = rutas.filter((item) => {
@@ -155,6 +189,9 @@ function Rutas() {
     rutas.filter((item) => item.tarifa !== null && item.tarifa !== undefined && item.tarifa !== '')
       .map((item) => String(item.tarifa))
   )];
+  const paradasConCoords = paradasRuta.filter((parada) => (
+    parada.latitud != null && parada.longitud != null
+  ));
   const detallesRuta = ruta ? [
     ['Descripción', ruta.descripcion],
     ['Color', ruta.color_hex],
@@ -176,7 +213,6 @@ function Rutas() {
       <header className="rutas-public__header">
         <Link className="rutas-public__brand" to="/rutas" aria-label="LagunaBus, consulta de rutas">
           <img src={logoLetras} alt="LagunaBus" />
-          <span>Torreón, Coahuila</span>
         </Link>
         <nav className="rutas-public__nav" aria-label="Navegación principal">
           <a className="is-current" href="#directorio">Rutas</a>
@@ -296,6 +332,41 @@ function Rutas() {
                   </dl>
                 </section>
               )}
+
+              <section className="rutas-detail__section rutas-public-map" aria-label="Trayecto de la ruta">
+                <div className="rutas-section-heading">
+                  <div>
+                    <h3>Trayecto de la ruta</h3>
+                    <p>Consulta en el mapa las paradas registradas para esta ruta.</p>
+                  </div>
+                  {!cargandoParadas && !errorParadas && (
+                    <span className="rutas-state">
+                      {paradasConCoords.length} paradas con coordenadas
+                    </span>
+                  )}
+                </div>
+                {cargandoParadas ? (
+                  <div className="rutas-public-map__skeleton" role="status" aria-label="Cargando mapa de paradas">
+                    <SkeletonLoader width="100%" height={340} borderRadius={12} />
+                  </div>
+                ) : errorParadas ? (
+                  <p className="rutas-api-message rutas-api-message--error" role="alert">{errorParadas}</p>
+                ) : paradasConCoords.length > 0 ? (
+                  <div className="rutas-public-map__frame">
+                    <MapaRuta
+                      paradas={paradasConCoords}
+                      colorLinea={ruta.color_hex ?? '#1F4E8C'}
+                      altura={340}
+                    />
+                  </div>
+                ) : (
+                  <p className="rutas-empty">
+                    {paradasRuta.length > 0
+                      ? 'Las paradas de esta ruta aún no tienen coordenadas para mostrarse en el mapa.'
+                      : 'Esta ruta todavía no tiene paradas registradas.'}
+                  </p>
+                )}
+              </section>
             </article>
           )}
         </section>

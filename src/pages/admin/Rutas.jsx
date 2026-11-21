@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import SkeletonLoader from '../../components/SkeletonLoader.jsx';
+import MapaRuta from '../../components/MapaRuta.jsx';
 import { apiRutas } from '../../services/apiRutas.js';
+import { apiRouteStops } from '../../services/apiRouteStops.js';
 import '../../styles/rutas.css';
 
 function ListSkeleton() {
@@ -114,6 +116,14 @@ export default function Rutas() {
   const [modoForm,     setModoForm]     = useState(false);
   const [creando,      setCreando]      = useState(false);
   const [valores,      setValores]      = useState(() => valInicio(null));
+  const [paradasRuta,  setParadasRuta]  = useState([]);
+
+  useEffect(() => {
+    if (!rutaId || modoForm) { setParadasRuta([]); return; }
+    apiRouteStops.paradasDeRuta(rutaId)
+      .then(data => setParadasRuta(data.sort((a, b) => a.orden - b.orden)))
+      .catch(() => setParadasRuta([]));
+  }, [rutaId, modoForm]);
 
   useEffect(() => {
     const c = new AbortController();
@@ -426,6 +436,22 @@ export default function Rutas() {
                 Ir a Paradas →
               </button>
             </div>
+
+            {paradasRuta.length > 0 && (
+              <div className="rutas-admin__card" style={{ padding: 0, overflow: 'hidden' }}>
+                <div style={{ padding:'14px 16px 10px', borderBottom:'1px solid var(--route-card-border)' }}>
+                  <strong style={{ fontSize:'0.9rem' }}>Trayecto de la ruta</strong>
+                  <p style={{ margin:'3px 0 0', fontSize:'0.75rem', color:'var(--route-navy-soft,#5B6B82)' }}>
+                    {paradasRuta.filter(p => p.latitud != null).length} paradas con coordenadas
+                  </p>
+                </div>
+                <MapaRuta
+                  paradas={paradasRuta}
+                  colorLinea={ruta.color_hex ?? '#1F4E8C'}
+                  altura={340}
+                />
+              </div>
+            )}
           </div>
 
         ) : !cargando ? (

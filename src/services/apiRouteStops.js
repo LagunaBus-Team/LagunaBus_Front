@@ -20,8 +20,8 @@ async function request(path, options = {}) {
 }
 
 export const apiRouteStops = {
-  paradasDeRuta: (rutaId) =>
-    request(`/rutas/${rutaId}/paradas`),
+  paradasDeRuta: (rutaId, { signal } = {}) =>
+    request(`/rutas/${rutaId}/paradas`, { signal }),
 
   rutasDeParada: (paradaId) =>
     request(`/paradas/${paradaId}/rutas`),

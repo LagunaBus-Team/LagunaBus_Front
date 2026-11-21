@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { apiParadas } from '../../services/apiParadas';
 import { apiRutas } from '../../services/apiRutas';
 import { apiRouteStops } from '../../services/apiRouteStops';
+import MapaRuta from '../../components/MapaRuta.jsx';
 import '../../styles/paradas.css';
 
 const ESTADO_DATO_OPTS = [
@@ -10,7 +11,7 @@ const ESTADO_DATO_OPTS = [
   { value: 'estimado',   label: 'Estimado' },
   { value: 'verificado', label: 'Verificado' },
 ];
-const VACIA = { nombre: '', coordenadas: '', descripcion: '', estado_dato: 'demo' };
+const VACIA = { nombre: '', coordenadas: '', descripcion: '', estado_dato: 'demo', fuente_dato: '' };
 
 function parsearCoordenadas(texto) {
   if (!texto.trim()) return { latitud: null, longitud: null, error: null };
@@ -61,6 +62,7 @@ function ModalParada({ parada, rutaPreseleccionada, todasRutas, onGuardar, onCer
     coordenadas: coordsIniciales,
     descripcion: parada.descripcion ?? '',
     estado_dato: parada.estado_dato ?? 'demo',
+    fuente_dato: parada.fuente_dato ?? '',
   } : VACIA);
   const [rutaId,      setRutaId]      = useState(rutaPreseleccionada ?? '');
   const [errores,     setErrores]     = useState({});
@@ -86,6 +88,7 @@ function ModalParada({ parada, rutaPreseleccionada, todasRutas, onGuardar, onCer
       longitud,
       descripcion: form.descripcion.trim() || null,
       estado_dato: form.estado_dato,
+      fuente_dato: form.fuente_dato?.trim() || null,
     };
     try { await onGuardar(payload, rutaId || null); }
     catch (err) { setErrorGlobal(err.message || 'Error al guardar.'); }
@@ -145,6 +148,12 @@ function ModalParada({ parada, rutaPreseleccionada, todasRutas, onGuardar, onCer
                   value={form.estado_dato} onChange={handleChange} disabled={guardando}>
                   {ESTADO_DATO_OPTS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </select>
+              </div>
+              <div className="admin-form-group">
+                <label className="admin-label" htmlFor="p-fuente">Fuente del dato</label>
+                <input id="p-fuente" name="fuente_dato" className="admin-input"
+                  value={form.fuente_dato ?? ''} onChange={handleChange} disabled={guardando}
+                  placeholder="Ej: Google Maps" />
               </div>
             </div>
 
@@ -274,6 +283,8 @@ export default function Paradas() {
   const [modal,           setModal]           = useState(null);
   const [guardando,       setGuardando]       = useState(false);
   const [confirmEliminar, setConfirmEliminar] = useState(null);
+  const [paradasTrayecto, setParadasTrayecto] = useState([]);
+  const [trayectoVersion, setTrayectoVersion] = useState(0);
 
   const [todasRutas,      setTodasRutas]      = useState([]);
   const [rutaFiltro,      setRutaFiltro]      = useState(rutaIdParam);
@@ -298,9 +309,17 @@ export default function Paradas() {
       setSearchParams(rutaFiltro ? { ruta: rutaFiltro } : {}, { replace: true });
     } else {
       setRutaSeleccionada(null);
+      setParadasTrayecto([]);
       setSearchParams({}, { replace: true });
     }
   }, [rutaFiltro, todasRutas, setSearchParams]);
+
+  useEffect(() => {
+    if (!rutaFiltro) { setParadasTrayecto([]); return; }
+    apiRouteStops.paradasDeRuta(rutaFiltro)
+      .then(data => setParadasTrayecto(data.sort((a, b) => a.orden - b.orden)))
+      .catch(() => setParadasTrayecto([]));
+  }, [rutaFiltro, trayectoVersion]);
 
   const cargar = useCallback(async () => {
     setCargando(true);
@@ -346,7 +365,6 @@ export default function Paradas() {
   };
 
   const [errorEliminar, setErrorEliminar] = useState('');
-  const [trayectoVersion, setTrayectoVersion] = useState(0);
 
   const handleToggle = async (parada) => {
     try {
@@ -491,6 +509,19 @@ export default function Paradas() {
                   onQuitarParada={() => { cargar(); setTrayectoVersion(v => v + 1); }}
                 />
               </div>
+
+              {paradasTrayecto.filter(p => p.latitud != null).length > 0 && (
+                <div style={{ borderTop: '1px solid var(--a-borde)' }}>
+                  <div style={{ padding:'12px 16px 8px', fontSize:'0.82rem', fontWeight:700, color:'var(--a-tinta)' }}>
+                    Mapa del trayecto
+                  </div>
+                  <MapaRuta
+                    paradas={paradasTrayecto}
+                    colorLinea={rutaSeleccionada.color_hex ?? '#1F4E8C'}
+                    altura={280}
+                  />
+                </div>
+              )}
             </aside>
           )}
         </div>

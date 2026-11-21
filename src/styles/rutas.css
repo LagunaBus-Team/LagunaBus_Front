@@ -71,13 +71,23 @@
 
 .rutas-public__brand {
   display: flex;
-  flex-direction: column;
-  gap: 3px;
+  align-items: center;
+  gap: 12px;
   text-decoration: none;
 }
 
-.rutas-public__brand img { display: block; width: 142px; height: auto; }
-.rutas-public__brand span { color: #e4f1fb; font-size: 10px; letter-spacing: .8px; text-transform: uppercase; }
+.rutas-public__brand img { display: block; width: 128px; height: 66px; object-fit: contain; }
+.rutas-public__brand span {
+  padding-left: 12px;
+  border-left: 1px solid var(--route-blue-border);
+  color: #e4f1fb;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .8px;
+  line-height: 1.25;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
 
 .rutas-public__nav { display: flex; align-items: center; gap: 10px; }
 .rutas-public__nav a {
@@ -139,6 +149,12 @@
 
 .rutas-search,
 .rutas-filter { min-width: 0; }
+.rutas-search {
+  display: flex;
+  align-self: end;
+  align-items: flex-end;
+  height: 57px;
+}
 .rutas-search input,
 .rutas-filter select {
   width: 100%;
@@ -239,6 +255,13 @@
 .rutas-facts small { margin-top: 5px; color: var(--route-navy-soft); font-size: 9px; }
 
 .rutas-detail__section { margin-top: 21px; padding-top: 18px; border-top: 1px solid var(--route-card-border); }
+.rutas-public-map__frame {
+  margin-top: 12px;
+  overflow: hidden;
+  border: 1px solid var(--route-blue-border);
+  border-radius: 12px;
+}
+.rutas-public-map__skeleton { display: block; margin-top: 12px; }
 .rutas-button {
   display: inline-flex;
   min-height: 36px;
