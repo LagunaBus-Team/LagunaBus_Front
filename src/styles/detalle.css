@@ -1,10 +1,3 @@
-/* ════════════════════════════════════════════
-   Detalle de Rutas — dt-*
-   Basado en el mockup móvil, adaptado a web.
-   Usa los mismos tokens --lb-* que el resto de la app
-   (con valores de respaldo por si no están definidos).
-   ════════════════════════════════════════════ */
-
 .dt-page {
   --dt-azul:        var(--lb-azul, #5FA0D9);
   --dt-azul-oscuro: var(--lb-azul-oscuro, #1F4E8C);
@@ -23,14 +16,12 @@
   font-family: inherit;
 }
 
-/* ── Reset: evita que estilos globales de la app pisen el diseño ── */
 .dt-page, .dt-page *, .dt-page *::before, .dt-page *::after { box-sizing: border-box; }
 .dt-page h1, .dt-page h2 { font-family: inherit; text-transform: none; letter-spacing: normal; }
 .dt-page ol { list-style: none; margin: 0; padding: 0; }
 .dt-page button, .dt-page select { font-family: inherit; }
 .dt-page .dt-header__btn { padding: 0; line-height: 1; }
 
-/* ── Cabecera azul ───────────────────────── */
 .dt-header {
   display: flex;
   align-items: center;
@@ -92,7 +83,6 @@
 .dt-header__btn--fav:hover { background: #cfe7f5; }
 .dt-header__btn--fav.is-activa { background: var(--dt-amarillo); color: var(--dt-tinta); }
 
-/* ── Selector de ruta ────────────────────── */
 .dt-selector {
   display: flex;
   align-items: center;
@@ -120,7 +110,6 @@
   cursor: pointer;
 }
 
-/* ── Layout ──────────────────────────────── */
 .dt-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -132,8 +121,6 @@
 .dt-col { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
 
 
-
-/* ── Títulos de sección ──────────────────── */
 .dt-seccion__cab {
   display: flex;
   align-items: center;
@@ -161,7 +148,6 @@
   white-space: nowrap;
 }
 
-/* ── Ficha de datos ──────────────────────── */
 .dt-ficha {
   padding: 22px 26px;
   border-radius: 24px;
@@ -208,7 +194,6 @@
 .dt-ficha__chip svg { color: var(--dt-azul); }
 .dt-ficha__chip:last-child:not(:first-child) { margin-left: auto; }
 
-/* ── Unidad (espacio para el 3D) ─────────── */
 .dt-unidad {
   position: relative;
   border: 2px solid var(--dt-azul);
@@ -233,14 +218,12 @@
   pointer-events: none;
 }
 
-/* Contenedor vacío donde se montará el canvas del modelo 3D */
 .dt-unidad__visor {
   width: 100%;
   min-height: 320px;
   aspect-ratio: 21 / 9;
 }
 
-/* ── Secuencia de paradas ────────────────── */
 .dt-stops { list-style: none; margin: 0; padding: 0; }
 
 .dt-stop {
@@ -252,7 +235,6 @@
   min-height: 76px;
 }
 
-/* línea vertical que une las paradas */
 .dt-stop::before {
   content: '';
   position: absolute;
@@ -266,7 +248,6 @@
 .dt-stop:last-child::before  { bottom: 50%; }
 .dt-stop:only-child::before  { display: none; }
 
-/* tramo recorrido: rojo hasta la parada activa */
 .dt-stop.is-activa::before {
   background: linear-gradient(to bottom, var(--dt-rojo) 50%, var(--dt-azul-claro) 50%);
 }
@@ -325,7 +306,6 @@
 .dt-pill--camino  { background: var(--dt-amarillo); color: var(--dt-tinta); }
 .dt-pill--destino { background: var(--dt-azul);     color: #fff; }
 
-/* ── Mapa ────────────────────────────────── */
 .dt-mapa { margin: 32px 28px 0; }
 
 .dt-mapa__marco {
@@ -334,7 +314,6 @@
   overflow: hidden;
 }
 
-/* ── Estados ─────────────────────────────── */
 .dt-vacio { margin: 8px 0; color: var(--dt-gris); font-style: italic; }
 
 .dt-skeleton {
@@ -350,7 +329,6 @@
   .dt-header__btn { transition: none; }
 }
 
-/* ── Responsive ──────────────────────────── */
 @media (max-width: 640px) {
   .dt-header { margin: 0; padding: 16px; gap: 12px; border-radius: 0; }
   .dt-header__titulo { font-size: 1.25rem; }

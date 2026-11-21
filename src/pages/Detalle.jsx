@@ -5,7 +5,6 @@ import { apiRouteStops } from '../services/apiRouteStops';
 import MapaRuta from '../components/MapaRuta.jsx';
 import '../styles/detalle.css';
 
-/* ── Iconos ─────────────────────────────────────────── */
 const S = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true };
 const IcoFlecha   = () => <svg width="22" height="22" strokeWidth="2.4" {...S}><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>;
 const IcoEstrella = ({ llena }) => <svg width="22" height="22" strokeWidth="2" {...S} fill={llena ? 'currentColor' : 'none'}><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>;
@@ -50,11 +49,10 @@ export default function Detalle() {
   const origen  = paradas[0]?.nombre;
   const destino = paradas.length > 1 ? paradas[paradas.length - 1].nombre : null;
   const color   = ruta?.color_hex ?? '#BF0F3E';
-  const hhmm    = h => (h ? String(h).slice(0, 5) : h); // "12:00:00" → "12:00"
+  const hhmm    = h => (h ? String(h).slice(0, 5) : h); 
 
-  // Campos opcionales: ajusta los nombres a los que devuelva tu API
   const unidadCodigo   = ruta?.unidad_codigo ?? null;
-  const paradaActivaId = ruta?.parada_actual_id ?? null; // para "EN CAMINO"
+  const paradaActivaId = ruta?.parada_actual_id ?? null; 
   const etiquetaUnidad = ['UNIDAD', unidadCodigo, ruta?.numero].filter(Boolean).join(' · ').replace('UNIDAD ·', 'UNIDAD');
 
   return (
@@ -84,7 +82,6 @@ export default function Detalle() {
         </button>
       </header>
 
-      {/* ── Selector de ruta ── */}
       <div className="dt-selector">
         <label className="dt-selector__label" htmlFor="sel-ruta">Ruta</label>
         {cargando ? (
@@ -104,7 +101,6 @@ export default function Detalle() {
       {ruta && (
         <>
           <div className="dt-grid">
-            {/* ── Columna izquierda ── */}
             <div className="dt-col">
               <section className="dt-ficha" aria-label="Datos de la ruta">
                 <div className="dt-ficha__fila">
@@ -144,7 +140,6 @@ export default function Detalle() {
                 </div>
               </section>
 
-              {/* ── Unidad de la ruta (espacio para el modelo 3D) ── */}
               <section aria-label="Unidad de la ruta">
                 <div className="dt-seccion__cab">
                   <h2 className="dt-seccion__titulo">Unidad de la Ruta</h2>
@@ -153,7 +148,7 @@ export default function Detalle() {
 
                 <div className="dt-unidad">
                   <span className="dt-unidad__etiqueta">{etiquetaUnidad}</span>
-                  {/* Aquí va el modelado 3D del camión */}
+                  {/*modelado 3D del camión */}
                   <div className="dt-unidad__visor" id="visor-3d" />
                 </div>
               </section>
@@ -161,7 +156,6 @@ export default function Detalle() {
 
           </div>
 
-          {/* ── Mapa ── */}
           {cargandoP ? (
             <div className="dt-skeleton" style={{ height: 320, marginTop: 28 }} />
           ) : paradasConCoords.length > 0 ? (
@@ -176,9 +170,7 @@ export default function Detalle() {
             </section>
           ) : null}
 
-          {/* ── Secuencia de paradas (debajo del mapa) ── */}
           <div className="dt-grid">
-            {/* ── Columna derecha: secuencia de paradas ── */}
             <section className="dt-col" aria-label="Secuencia de paradas">
               <h2 className="dt-seccion__titulo dt-seccion__titulo--azul">Secuencia de Paradas</h2>
 
