@@ -1,0 +1,362 @@
+/* ════════════════════════════════════════════
+   Detalle de Rutas — dt-*
+   Basado en el mockup móvil, adaptado a web.
+   Usa los mismos tokens --lb-* que el resto de la app
+   (con valores de respaldo por si no están definidos).
+   ════════════════════════════════════════════ */
+
+.dt-page {
+  --dt-azul:        var(--lb-azul, #5FA0D9);
+  --dt-azul-oscuro: var(--lb-azul-oscuro, #1F4E8C);
+  --dt-azul-claro:  var(--lb-azul-claro, #BADCEF);
+  --dt-rojo:        var(--lb-rojo, #BF0F3E);
+  --dt-amarillo:    var(--lb-amarillo, #F6E94B);
+  --dt-crema:       #EEF2CC;
+  --dt-visor:       #F8F7F2;
+  --dt-tinta:       var(--lb-tinta, #12284C);
+  --dt-gris:        var(--lb-gris, #5B6B82);
+
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 0 48px;
+  color: var(--dt-tinta);
+  font-family: inherit;
+}
+
+/* ── Reset: evita que estilos globales de la app pisen el diseño ── */
+.dt-page, .dt-page *, .dt-page *::before, .dt-page *::after { box-sizing: border-box; }
+.dt-page h1, .dt-page h2 { font-family: inherit; text-transform: none; letter-spacing: normal; }
+.dt-page ol { list-style: none; margin: 0; padding: 0; }
+.dt-page button, .dt-page select { font-family: inherit; }
+.dt-page .dt-header__btn { padding: 0; line-height: 1; }
+
+/* ── Cabecera azul ───────────────────────── */
+.dt-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 24px 28px 0;
+  padding: 22px 28px;
+  background: var(--dt-azul);
+  border-radius: 24px;
+}
+
+.dt-header__titulos { flex: 1; min-width: 0; }
+
+.dt-header__titulo {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #fff;
+}
+
+.dt-header__sub {
+  margin: 4px 0 0;
+  font-size: 1rem;
+  color: var(--dt-crema);
+}
+
+.dt-header__btn {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.dt-header__btn:active { transform: scale(0.96); }
+
+.dt-header__btn:focus-visible,
+.dt-selector__select:focus-visible,
+.dt-page button:focus-visible {
+  outline: 3px solid var(--dt-amarillo);
+  outline-offset: 2px;
+}
+
+.dt-header__btn--atras {
+  background: transparent;
+  border: 2px solid var(--dt-tinta);
+  color: var(--dt-tinta);
+}
+.dt-header__btn--atras:hover { background: rgba(18, 40, 76, 0.1); }
+
+.dt-header__btn--fav {
+  background: var(--dt-azul-claro);
+  border: 2px solid transparent;
+  color: var(--dt-azul);
+}
+.dt-header__btn--fav:hover { background: #cfe7f5; }
+.dt-header__btn--fav.is-activa { background: var(--dt-amarillo); color: var(--dt-tinta); }
+
+/* ── Selector de ruta ────────────────────── */
+.dt-selector {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 20px 28px 0;
+}
+
+.dt-selector__label {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--dt-azul-oscuro);
+}
+
+.dt-selector__select {
+  flex: 1;
+  height: 46px;
+  padding: 0 14px;
+  border: 1.5px solid var(--dt-azul);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--dt-tinta);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ── Layout ──────────────────────────────── */
+.dt-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  margin: 24px 28px 0;
+  align-items: start;
+}
+
+.dt-col { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+
+
+
+/* ── Títulos de sección ──────────────────── */
+.dt-seccion__cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.dt-seccion__titulo {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--dt-tinta);
+}
+
+.dt-seccion__titulo--azul { color: var(--dt-azul); margin-bottom: 8px; }
+
+.dt-tag-amarillo {
+  padding: 6px 16px;
+  border-radius: 10px;
+  background: var(--dt-amarillo);
+  color: var(--dt-tinta);
+  font-size: 0.9rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* ── Ficha de datos ──────────────────────── */
+.dt-ficha {
+  padding: 22px 26px;
+  border-radius: 24px;
+  background: var(--dt-azul-claro);
+}
+
+.dt-ficha__fila {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.dt-ficha__fila--pie {
+  align-items: center;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1.5px solid var(--dt-azul);
+}
+.dt-ficha__fila--pie:empty { display: none; }
+
+.dt-ficha__dato { display: flex; flex-direction: column; gap: 2px; }
+.dt-ficha__dato--der { align-items: flex-end; text-align: right; margin-left: auto; }
+
+.dt-ficha__label { font-size: 1rem; color: var(--dt-tinta); }
+
+.dt-ficha__valor {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--dt-tinta);
+}
+.dt-ficha__valor small { font-size: 1rem; font-weight: 500; color: var(--dt-azul); }
+
+.dt-ficha__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--dt-tinta);
+}
+.dt-ficha__chip svg { color: var(--dt-azul); }
+.dt-ficha__chip:last-child:not(:first-child) { margin-left: auto; }
+
+/* ── Unidad (espacio para el 3D) ─────────── */
+.dt-unidad {
+  position: relative;
+  border: 2px solid var(--dt-azul);
+  border-radius: 24px;
+  background: var(--dt-visor);
+  overflow: hidden;
+}
+
+.dt-unidad__etiqueta {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  z-index: 2;
+  padding: 7px 16px;
+  border-radius: 10px;
+  background: var(--dt-azul);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+/* Contenedor vacío donde se montará el canvas del modelo 3D */
+.dt-unidad__visor {
+  width: 100%;
+  min-height: 320px;
+  aspect-ratio: 21 / 9;
+}
+
+/* ── Secuencia de paradas ────────────────── */
+.dt-stops { list-style: none; margin: 0; padding: 0; }
+
+.dt-stop {
+  position: relative;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 16px;
+  min-height: 76px;
+}
+
+/* línea vertical que une las paradas */
+.dt-stop::before {
+  content: '';
+  position: absolute;
+  left: 18.5px;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--dt-azul-claro);
+}
+.dt-stop:first-child::before { top: 50%; }
+.dt-stop:last-child::before  { bottom: 50%; }
+.dt-stop:only-child::before  { display: none; }
+
+/* tramo recorrido: rojo hasta la parada activa */
+.dt-stop.is-activa::before {
+  background: linear-gradient(to bottom, var(--dt-rojo) 50%, var(--dt-azul-claro) 50%);
+}
+
+.dt-stop__marca {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+}
+
+.dt-dot {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 4px solid var(--dt-azul-claro);
+  background: var(--dt-crema);
+  box-sizing: border-box;
+}
+
+.dt-stop.is-origen .dt-dot  { width: 24px; height: 24px; background: var(--dt-rojo); border-color: var(--dt-rojo); }
+.dt-stop.is-destino .dt-dot { width: 24px; height: 24px; background: var(--dt-azul); border-color: var(--dt-azul); }
+
+.dt-stop.is-activa .dt-dot {
+  width: 40px;
+  height: 40px;
+  background: var(--dt-rojo);
+  border: 4px solid #fff;
+  box-shadow: 0 0 0 3px var(--dt-rojo);
+  color: #fff;
+}
+
+.dt-stop__info { display: flex; flex-direction: column; gap: 2px; padding: 12px 0; min-width: 0; }
+
+.dt-stop__nombre {
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: var(--dt-tinta);
+}
+.dt-stop.is-origen .dt-stop__nombre,
+.dt-stop.is-destino .dt-stop__nombre { font-weight: 700; }
+.dt-stop.is-activa .dt-stop__nombre  { font-weight: 800; color: var(--dt-rojo); }
+
+.dt-stop__sub { font-size: 0.95rem; color: var(--dt-azul); }
+
+.dt-pill {
+  padding: 6px 18px;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.dt-pill--origen  { background: var(--dt-rojo);     color: #fff; }
+.dt-pill--camino  { background: var(--dt-amarillo); color: var(--dt-tinta); }
+.dt-pill--destino { background: var(--dt-azul);     color: #fff; }
+
+/* ── Mapa ────────────────────────────────── */
+.dt-mapa { margin: 32px 28px 0; }
+
+.dt-mapa__marco {
+  border: 2px solid var(--dt-azul);
+  border-radius: 24px;
+  overflow: hidden;
+}
+
+/* ── Estados ─────────────────────────────── */
+.dt-vacio { margin: 8px 0; color: var(--dt-gris); font-style: italic; }
+
+.dt-skeleton {
+  border-radius: 16px;
+  background: linear-gradient(90deg, #e6f0f8 25%, #f4f9fd 50%, #e6f0f8 75%);
+  background-size: 200% 100%;
+  animation: dt-shimmer 1.4s linear infinite;
+}
+@keyframes dt-shimmer { to { background-position: -200% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .dt-skeleton { animation: none; }
+  .dt-header__btn { transition: none; }
+}
+
+/* ── Responsive ──────────────────────────── */
+@media (max-width: 640px) {
+  .dt-header { margin: 0; padding: 16px; gap: 12px; border-radius: 0; }
+  .dt-header__titulo { font-size: 1.25rem; }
+  .dt-header__btn { width: 44px; height: 44px; }
+  .dt-selector, .dt-grid, .dt-mapa { margin-left: 16px; margin-right: 16px; }
+  .dt-ficha { padding: 18px; }
+  .dt-ficha__valor { font-size: 1.6rem; }
+  .dt-unidad__visor { min-height: 240px; }
+}

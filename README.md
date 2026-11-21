@@ -27,6 +27,12 @@ Para desarrollo local, copia `.env.example` a `.env.local` y ajusta las URLs si 
 - El contrato de rutas no incluye zona, paradas, teléfonos ni unidades; esas secciones de demostración se retiraron en lugar de presentarlas como datos reales.
 - Configura `VITE_API_URL` con el origen del backend y permite el origen del Front en `CORS_ORIGIN`. No se añade fallback a datos mock si la API falla.
 
+## Módulo de paradas (CM-29)
+
+La implementación está publicada en la rama `CM-29-modulo-de-paradas` (commit `4a118ce`); aún no está integrada en `devl`. Incluye el listado y búsqueda de paradas, alta, edición, activación/desactivación y eliminación; también permite consultar las paradas de una ruta, asignarlas por sentido y ordenarlas. El Front consume `/api/v1/paradas` y las relaciones `/api/v1/rutas/:id/paradas`.
+
+La disponibilidad local de estas pantallas depende de usar la rama CM-29 y ejecutar el backend desde su rama correspondiente. No se documenta como parte de `devl` hasta integrar ambos cambios.
+
 ## Comprobación
 
 ```powershell
