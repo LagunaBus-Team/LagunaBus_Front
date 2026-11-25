@@ -11,6 +11,8 @@ import AdminLayout from './componnents/admin/AdminLayout';
 import Dashboard from './pages/admin/Dashboard';
 import Paradas from './pages/admin/Paradas';
 import RutasAdmin from './pages/admin/Rutas';
+import Alertas from './pages/admin/Alertas.jsx';
+import Reportar from './pages/Reportar.jsx';
 
 function NotFoundPage() {
   return (
@@ -33,12 +35,14 @@ export default function App() {
         <Route element={<RutaProtegida><UsuarioLayout /></RutaProtegida>}>
           <Route path="/inicio"  element={<Inicio />} />
           <Route path="/detalle" element={<Detalle />} />
+          <Route path="/reportar" element={<Reportar />} />
         </Route>
 
         <Route path="/admin" element={<RutaProtegida requiereRol={['admin']}><AdminLayout /></RutaProtegida>}>
           <Route index           element={<Dashboard />} />
           <Route path="rutas"    element={<RutasAdmin />} />
           <Route path="paradas"  element={<Paradas />} />
+          <Route path="alertas"  element={<Alertas />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

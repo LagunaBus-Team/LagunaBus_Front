@@ -21,6 +21,7 @@ const TITULOS = {
   '/admin':         { titulo: 'Dashboard General',  sub: 'Resumen general del sistema LagunaBus' },
   '/admin/rutas':   { titulo: 'Gestión de Rutas',   sub: 'Captura y edición de rutas, paradas y unidades del transporte público de Torreón' },
   '/admin/paradas': { titulo: 'Gestión de Paradas', sub: 'Captura y edición de paradas y su asignación a rutas' },
+  '/admin/alertas': { titulo: 'Alertas priorizadas', sub: 'Revisión de incidentes agrupados en tus rutas asignadas' },
 };
 
 export default function AdminLayout() {
@@ -68,9 +69,9 @@ export default function AdminLayout() {
           <NavLink to="/admin/paradas" className={clase}>
             <IconoParadas /> <span className="sidebar-link-texto">Gestión de Paradas</span>
           </NavLink>
-          <span className="sidebar-link deshabilitado">
+          <NavLink to="/admin/alertas" className={clase}>
             <IconoAlerta /> <span className="sidebar-link-texto">Alertas Priorizadas</span>
-          </span>
+          </NavLink>
           <span className="sidebar-link deshabilitado">
             <IconoResena /> <span className="sidebar-link-texto">Reseñas de Usuarios</span>
           </span>
