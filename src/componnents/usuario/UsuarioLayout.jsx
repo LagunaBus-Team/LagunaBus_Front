@@ -5,6 +5,7 @@ import '../../styles/inicio.css';
 
 const S = { viewBox:'0 0 24 24', fill:'none', stroke:'currentColor', strokeLinecap:'round', strokeLinejoin:'round', 'aria-hidden':true };
 const IcoInicio = () => <svg width="20" height="20" strokeWidth="2" {...S}><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>;
+const IcoReporte = () => <svg width="20" height="20" strokeWidth="2" {...S}><path d="M10.3 2.4 2.5 16a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 2.4a2 2 0 0 0-3.4 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>;
 const IcoSalir  = () => <svg width="18" height="18" strokeWidth="2" {...S}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>;
 
 export default function UsuarioLayout() {
@@ -31,6 +32,9 @@ export default function UsuarioLayout() {
         <nav className="iu-sidebar__nav">
           <NavLink to="/inicio" end className={navClass}>
             <IcoInicio /> Inicio
+          </NavLink>
+          <NavLink to="/reportar" className={navClass}>
+            <IcoReporte /> Reportar incidente
           </NavLink>
         </nav>
 

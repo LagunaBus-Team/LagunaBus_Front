@@ -33,6 +33,19 @@ La implementación está publicada en la rama `CM-29-modulo-de-paradas` (commit 
 
 La disponibilidad local de estas pantallas depende de usar la rama CM-29 y ejecutar el backend desde su rama correspondiente. No se documenta como parte de `devl` hasta integrar ambos cambios.
 
+## Alertas administrativas (CM-37)
+
+- `/admin/alertas` muestra alertas de las rutas asignadas, permite filtrar por estado y ofrece únicamente las transiciones válidas de revisión.
+- El dashboard resume las alertas activas. La API valida en servidor el rol `route_admin` y la asignación de ruta; el Front no publica avisos a pasajeros.
+- La generación se basa en cuatro reportantes distintos dentro de una ventana configurable de 60 minutos. La llamada de CM-36 al guardar reportes todavía es necesaria para activar el cálculo automáticamente.
+
+## Reportes ciudadanos (CM-36)
+
+- `/reportar` está disponible dentro de la sesión de usuario.
+- Permite elegir tipo, ruta y/o parada, coordenadas aproximadas opcionales y descripción de hasta 2000 caracteres.
+- El límite de cinco reportes por día se aplica en el backend, no solo en la interfaz.
+- El formulario no confirma un incidente ni publica una alerta; ambos estados quedan sujetos a revisión administrativa.
+
 ## Comprobación
 
 ```powershell

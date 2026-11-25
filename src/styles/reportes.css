@@ -1,0 +1,110 @@
+.reportes-page { min-width: 0; }
+
+.reportes-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.reportes-header h1 {
+  margin: 0;
+  color: var(--iu-tinta);
+  font-size: 1.55rem;
+  letter-spacing: 0;
+}
+
+.reportes-header p {
+  max-width: 720px;
+  margin: 5px 0 0;
+  color: var(--iu-gris);
+  line-height: 1.5;
+}
+
+.reportes-exito,
+.reportes-error {
+  margin-bottom: 14px;
+  border-radius: 8px;
+  padding: 11px 14px;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.reportes-exito { background: #e8f5e9; color: #2e7d32; }
+.reportes-error { background: var(--iu-rojo-claro); color: var(--iu-rojo-osc); }
+
+.reportes-form {
+  border: 1px solid var(--iu-azul-borde);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.reportes-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 20px;
+}
+
+.reportes-grid label {
+  display: grid;
+  gap: 7px;
+  color: var(--iu-tinta);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.reportes-grid select,
+.reportes-grid input,
+.reportes-grid textarea {
+  width: 100%;
+  border: 1px solid var(--iu-azul-borde);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--iu-tinta);
+  font: inherit;
+  font-size: 0.88rem;
+  outline: none;
+}
+
+.reportes-grid select,
+.reportes-grid input { height: 42px; padding: 0 11px; }
+.reportes-grid textarea { min-height: 110px; resize: vertical; padding: 10px 11px; }
+
+.reportes-grid select:focus,
+.reportes-grid input:focus,
+.reportes-grid textarea:focus {
+  border-color: var(--iu-azul-osc);
+  box-shadow: 0 0 0 3px rgba(95, 160, 217, 0.22);
+}
+
+.reportes-descripcion { grid-column: 1 / -1; }
+.reportes-descripcion small { justify-self: end; color: var(--iu-gris); font-weight: 600; }
+
+.reportes-footer {
+  display: flex;
+  justify-content: flex-end;
+  border-top: 1px solid var(--iu-azul-borde);
+  padding: 14px 20px;
+}
+
+.reportes-footer button {
+  min-height: 40px;
+  border: none;
+  border-radius: 6px;
+  background: var(--iu-rojo);
+  color: #fff;
+  padding: 8px 16px;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.reportes-footer button:hover:not(:disabled) { background: var(--iu-rojo-osc); }
+.reportes-footer button:disabled { cursor: wait; opacity: 0.55; }
+
+@media (max-width: 760px) {
+  .reportes-grid { grid-template-columns: 1fr; padding: 14px; }
+  .reportes-descripcion { grid-column: auto; }
+  .reportes-footer { padding: 12px 14px; }
+  .reportes-footer button { width: 100%; }
+}
