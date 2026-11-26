@@ -1,5 +1,6 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
+import { apiAuth } from '../../services/apiAuth.js';
 import logoLetras from '../../assets/images/logo.svg';
 import '../../styles/inicio.css';
 
@@ -12,8 +13,10 @@ export default function UsuarioLayout() {
   const { usuario, logout } = useAuth();
   const navigate = useNavigate();
 
-  const iniciales = (usuario?.nombre ?? usuario?.correo ?? 'U')
+  const nombreVisible = usuario?.nombreUsuario || usuario?.nombre || usuario?.correo || 'U';
+  const iniciales = nombreVisible
     .split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+  const fotoSrc = apiAuth.resolverFoto(usuario?.foto);
 
   const handleLogout = async () => { await logout(); navigate('/login'); };
   const navClass = ({ isActive }) => `iu-sidebar__link${isActive ? ' is-active' : ''}`;
@@ -39,10 +42,16 @@ export default function UsuarioLayout() {
         </nav>
 
         <div className="iu-sidebar__footer">
-          <div className="iu-sidebar__avatar">{iniciales}</div>
+          <Link to="/perfil" className="iu-sidebar__avatar" title="Mi perfil" style={{ textDecoration:'none' }}>
+            {fotoSrc ? <img src={fotoSrc} alt="Tu foto de perfil" /> : iniciales}
+          </Link>
           <div className="iu-sidebar__user-info">
-            <span className="iu-sidebar__user-nombre">{usuario?.nombre ?? usuario?.correo}</span>
-            <span className="iu-sidebar__user-rol">Usuario</span>
+            <Link to="/perfil" style={{ textDecoration:'none' }}>
+              <span className="iu-sidebar__user-nombre">
+                {nombreVisible}
+              </span>
+            </Link>
+            <span className="iu-sidebar__user-rol">{usuario?.correo}</span>
           </div>
           <button className="iu-sidebar__salir" onClick={handleLogout} title="Cerrar sesión">
             <IcoSalir />
@@ -54,8 +63,10 @@ export default function UsuarioLayout() {
         <header className="iu-topbar">
           <div className="iu-topbar__brand">LagunaBus</div>
           <div className="iu-topbar__usuario">
-            <div className="iu-topbar__avatar">{iniciales}</div>
-            <span>{usuario?.nombre ?? usuario?.correo}</span>
+            <div className="iu-topbar__avatar">
+              {fotoSrc ? <img src={fotoSrc} alt="Tu foto de perfil" /> : iniciales}
+            </div>
+            <span>{nombreVisible}</span>
             <button className="iu-topbar__salir" onClick={handleLogout} title="Cerrar sesión">
               <IcoSalir />
             </button>
