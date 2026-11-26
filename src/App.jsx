@@ -7,6 +7,7 @@ import Rutas from './pages/Rutas';
 import UsuarioLayout from './componnents/usuario/UsuarioLayout';
 import Inicio from './pages/Inicio';
 import Detalle from './pages/Detalle';
+import Perfil from './pages/Perfil';
 import AdminLayout from './componnents/admin/AdminLayout';
 import Dashboard from './pages/admin/Dashboard';
 import Paradas from './pages/admin/Paradas';
@@ -36,6 +37,7 @@ export default function App() {
           <Route path="/inicio"  element={<Inicio />} />
           <Route path="/detalle" element={<Detalle />} />
           <Route path="/reportar" element={<Reportar />} />
+          <Route path="/perfil"  element={<Perfil />} />
         </Route>
 
         <Route path="/admin" element={<RutaProtegida requiereRol={['admin']}><AdminLayout /></RutaProtegida>}>

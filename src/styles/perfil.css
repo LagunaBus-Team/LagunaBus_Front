@@ -1,0 +1,210 @@
+.perfil-page {
+  min-height: 100%;
+  background: linear-gradient(180deg, #E4F0FA 0, #F3F8FC 320px);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+.perfil-inner {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 56px 32px 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.perfil-titulo h1 { margin: 0 0 6px; font-size: 2.25rem; font-weight: 800; letter-spacing: -0.02em; color: #1B2236; }
+.perfil-titulo p  { margin: 0; font-size: 1.05rem; color: #5B6578; }
+.perfil-nombre-completo {
+  margin-top: 10px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #3F86C4;
+}
+
+.perfil-alert { padding: 13px 18px; border-radius: 14px; font-size: 0.98rem; font-weight: 600; }
+.perfil-alert--error { background: #FDECF0; border: 1px solid #F3B3C3; color: #8F0B2D; }
+.perfil-alert--ok    { background: #E3F8EA; border: 1px solid #86efac; color: #15803d; }
+
+.perfil-avatar-card,
+.perfil-datos {
+  background: #fff;
+  border: 1.5px solid #D3E8F7;
+  border-radius: 26px;
+  box-shadow: 0 10px 30px rgba(63, 134, 196, 0.10);
+}
+
+.perfil-avatar-card { display: flex; align-items: center; gap: 28px; padding: 30px; }
+
+.perfil-avatar-circulo {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: #DDE3EC;
+  color: #fff;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 5px #fff, 0 0 0 8px #BBDDF2;
+}
+.perfil-avatar-circulo svg { width: 92px; height: 92px; margin-bottom: -8px; }
+.perfil-avatar-circulo img { width: 100%; height: 100%; object-fit: cover; }
+
+.perfil-avatar-info { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.perfil-avatar-label { font-size: 1.2rem; font-weight: 700; color: #1B2236; }
+.perfil-avatar-ayuda { font-size: 0.9rem; color: #5B6578; margin-bottom: 8px; }
+
+.perfil-avatar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 22px;
+  background: #3F86C4;
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 0.98rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.perfil-avatar-btn:hover:not(:disabled) { background: #2F72AB; }
+.perfil-avatar-btn:disabled { opacity: 0.6; cursor: progress; }
+
+.perfil-datos { padding: 6px 30px; }
+
+.perfil-fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 0;
+  border-bottom: 1.5px solid #E4EFF8;
+}
+.perfil-fila:last-child { border-bottom: none; }
+.perfil-fila__texto { min-width: 0; }
+.perfil-fila__label { font-size: 0.88rem; font-weight: 600; color: #5B6578; margin-bottom: 4px; }
+.perfil-fila__valor { font-size: 1.15rem; font-weight: 700; color: #1B2236; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.perfil-btn-cambiar {
+  flex-shrink: 0;
+  padding: 10px 20px;
+  background: #EAF3FB;
+  color: #2F72AB;
+  border: 1.5px solid #BBDDF2;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.perfil-btn-cambiar:hover { background: #D8EAF8; border-color: #8FC3E8; }
+
+.perfil-btn-guardar {
+  flex: 1;
+  height: 54px;
+  background: linear-gradient(180deg, #CC1445, #BF0F3E);
+  color: #fff;
+  border: none;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(191, 15, 62, 0.28);
+  transition: background 0.15s;
+}
+.perfil-btn-guardar:hover:not(:disabled) { background: #A00D34; }
+.perfil-btn-guardar:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+
+.perfil-btn-sec {
+  height: 54px;
+  padding: 0 26px;
+  background: #fff;
+  color: #1B2236;
+  border: 1.5px solid #BBDDF2;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.perfil-btn-sec:hover:not(:disabled) { background: #EAF3FB; }
+
+.perfil-btn-logout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 56px;
+  background: transparent;
+  color: #BF0F3E;
+  border: 1.5px solid #BF0F3E;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.perfil-btn-logout:hover { background: #FDECF0; }
+
+.perfil-modal-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(27, 34, 54, 0.5);
+}
+.perfil-modal {
+  width: 100%;
+  max-width: 460px;
+  padding: 30px;
+  background: #fff;
+  border-radius: 24px;
+  box-shadow: 0 24px 60px rgba(27, 34, 54, 0.3);
+}
+.perfil-modal h2 { margin: 0 0 20px; font-size: 1.4rem; font-weight: 800; color: #1B2236; }
+.perfil-modal-form { display: flex; flex-direction: column; gap: 16px; }
+.perfil-modal-acciones { display: flex; gap: 12px; margin-top: 6px; }
+
+.perfil-campo { display: flex; flex-direction: column; gap: 7px; }
+.perfil-campo__label { font-size: 0.92rem; font-weight: 700; color: #1B2236; }
+
+.perfil-input-caja {
+  height: 52px;
+  padding: 0 16px;
+  background: #fff;
+  border: 1.5px solid #BBDDF2;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 1rem;
+  color: #1B2236;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.perfil-input-caja:focus { border-color: #3F86C4; box-shadow: 0 0 0 4px rgba(95, 160, 217, 0.22); }
+
+.perfil-avatar-btn:focus-visible,
+.perfil-btn-cambiar:focus-visible,
+.perfil-btn-guardar:focus-visible,
+.perfil-btn-sec:focus-visible,
+.perfil-btn-logout:focus-visible { outline: 3px solid #5FA0D9; outline-offset: 2px; }
+
+@media (max-width: 640px) {
+  .perfil-inner { padding: 28px 16px 48px; gap: 20px; }
+  .perfil-titulo h1 { font-size: 1.75rem; }
+  .perfil-avatar-card { flex-direction: column; text-align: center; padding: 24px; }
+  .perfil-avatar-info { align-items: center; }
+  .perfil-datos { padding: 4px 20px; }
+  .perfil-fila { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .perfil-modal { padding: 24px; }
+}

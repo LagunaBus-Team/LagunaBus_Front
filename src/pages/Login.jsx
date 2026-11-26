@@ -78,7 +78,7 @@ function Login() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="auth-form" noValidate>
+          <form onSubmit={handleSubmit} method="post" className="auth-form" noValidate>
             <div className="form-group">
               <label htmlFor="correo" className="form-label">Correo electrónico</label>
               <input
@@ -88,7 +88,7 @@ function Login() {
                 className="form-input"
                 value={formData.correo}
                 onChange={handleChange}
-                autoComplete="email"
+                autoComplete="username"
                 disabled={cargando}
                 required
               />

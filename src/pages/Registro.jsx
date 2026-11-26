@@ -104,6 +104,13 @@ function Registro() {
     return '';
   }
 
+  function validarUsuario(valor) {
+    const nombreUsuario = valor.trim();
+    if (nombreUsuario.length < 3) return 'El nombre de usuario debe tener al menos 3 caracteres.';
+    if (nombreUsuario.length > 50) return 'El nombre de usuario no puede tener más de 50 caracteres.';
+    return '';
+  }
+
   function validarCorreo(valor) {
     if (!valor.includes('@')) return 'Ingresa un correo válido con @.';
     const [, dominio] = valor.split('@');
@@ -127,6 +134,10 @@ function Registro() {
 
     if (name === 'nombre') {
       setErroresCampo(prev => ({ ...prev, nombre: validarNombre(value) }));
+    }
+
+    if (name === 'usuario') {
+      setErroresCampo(prev => ({ ...prev, usuario: validarUsuario(value) }));
     }
 
     if (name === 'correo') {
@@ -187,8 +198,9 @@ function Registro() {
 
     const errNombre = validarNombre(formData.nombre);
     const errCorreo = validarCorreo(formData.correo);
-    if (errNombre || errCorreo) {
-      setErroresCampo({ nombre: errNombre, correo: errCorreo });
+    const errUsuario = validarUsuario(formData.usuario);
+    if (errNombre || errCorreo || errUsuario) {
+      setErroresCampo({ nombre: errNombre, correo: errCorreo, usuario: errUsuario });
       return;
     }
     if (!todasCumplidas) {
@@ -228,7 +240,7 @@ function Registro() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="auth-form" noValidate>
+          <form onSubmit={handleSubmit} method="post" className="auth-form" noValidate>
 
             <div className="form-group">
               <label htmlFor="nombre" className="form-label">Nombre completo</label>
@@ -259,7 +271,7 @@ function Registro() {
                   value={formData.correo}
                   onChange={handleChange}
                   onKeyDown={handleCorreoKeyDown}
-                  autoComplete="off"
+                  autoComplete="email"
                   disabled={cargando}
                   required
                 />
@@ -294,13 +306,18 @@ function Registro() {
                 type="text"
                 id="usuario"
                 name="usuario"
-                className="form-input"
+                className={`form-input ${erroresCampo.usuario ? 'form-input--error' : ''}`}
                 value={formData.usuario}
                 onChange={handleChange}
-                autoComplete="username"
+                autoComplete="off"
+                minLength={3}
+                maxLength={50}
                 disabled={cargando}
                 required
               />
+              {erroresCampo.usuario && (
+                <span className="field-error" role="alert">{erroresCampo.usuario}</span>
+              )}
             </div>
 
             <div className="form-group">
