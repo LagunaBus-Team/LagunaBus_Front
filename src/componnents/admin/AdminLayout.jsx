@@ -14,6 +14,7 @@ function IconoParadas()   { return <svg {...svgProps}><path d="M21 10c0 7-9 13-9
 function IconoRutas()     { return <svg {...svgProps}><circle cx="6" cy="19" r="2" /><circle cx="18" cy="5" r="2" /><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7" /></svg>; }
 function IconoAlerta()    { return <svg {...svgProps}><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>; }
 function IconoResena()    { return <svg {...svgProps}><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>; }
+function IconoCamion()    { return <svg {...svgProps}><rect x="2" y="5" width="13" height="12" rx="2" /><path d="M15 9h4l3 3v5h-7z" /><circle cx="7" cy="19" r="2" /><circle cx="18" cy="19" r="2" /></svg>; }
 function IconoSalir()     { return <svg {...svgProps}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" /></svg>; }
 function IconoMenu()      { return <svg {...svgProps} width="20" height="20"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>; }
 
@@ -22,6 +23,7 @@ const TITULOS = {
   '/admin/rutas':   { titulo: 'Gestión de Rutas',   sub: 'Captura y edición de rutas, paradas y unidades del transporte público de Torreón' },
   '/admin/paradas': { titulo: 'Gestión de Paradas', sub: 'Captura y edición de paradas y su asignación a rutas' },
   '/admin/alertas': { titulo: 'Alertas priorizadas', sub: 'Revisión de incidentes agrupados en tus rutas asignadas' },
+  '/admin/camiones': { titulo: 'Gestión de Camión', sub: 'Vista previa del camión y configuración de color por ruta' },
 };
 
 export default function AdminLayout() {
@@ -75,6 +77,9 @@ export default function AdminLayout() {
           <span className="sidebar-link deshabilitado">
             <IconoResena /> <span className="sidebar-link-texto">Reseñas de Usuarios</span>
           </span>
+          <NavLink to="/admin/camiones" className={clase}>
+            <IconoCamion /> <span className="sidebar-link-texto">Gestión de Camión</span>
+          </NavLink>
         </nav>
 
         <div className="sidebar-footer">
