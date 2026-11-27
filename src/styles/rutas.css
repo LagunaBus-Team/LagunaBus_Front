@@ -236,6 +236,8 @@
 .rutas-card__copy span { display: block; }
 .rutas-card__copy strong { font-size: 12px; }
 .rutas-card__copy span { margin-top: 3px; font-size: 10px; opacity: .8; }
+.rutas-card__copy .rutas-card__detour { color: var(--route-red); font-weight: 700; opacity: 1; }
+.rutas-card.is-active .rutas-card__copy .rutas-card__detour { color: var(--route-yellow); }
 .rutas-card__arrow { font-size: 21px; }
 
 .rutas-detail { min-width: 0; padding: 20px; }
@@ -435,6 +437,7 @@
 .rutas-admin__card-heading h2 { margin: 0; font-size: 13px; }
 .rutas-admin__card-heading p { margin: 5px 0 0; color: var(--route-navy-soft); font-size: 10px; line-height: 1.5; }
 .rutas-admin__card-heading p .rutas-badge { margin-right: 5px; }
+.rutas-admin__form-help { margin: 5px 0 0; color: var(--route-navy-soft); font-size: 10px; line-height: 1.5; }
 .rutas-form-grid { display: grid; gap: 12px; }
 .rutas-form-grid + .rutas-form-grid { margin-top: 12px; }
 .rutas-form-grid--three { grid-template-columns: minmax(0, 1fr) 100px 120px; }
@@ -578,6 +581,11 @@
 .rutas-api-message--error {
   border-color: var(--route-red);
   background: #fff3f5;
+}
+
+.rutas-api-message--success {
+  border-color: #4CAF50;
+  background: #edf7ee;
 }
 
 .rutas-api-message code {
