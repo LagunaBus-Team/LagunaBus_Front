@@ -4,6 +4,7 @@ import AvisoDesvio from '../components/AvisoDesvio.jsx';
 import { apiRutas } from '../services/apiRutas';
 import { apiRouteStops } from '../services/apiRouteStops';
 import MapaRuta from '../components/MapaRuta.jsx';
+import BusViewer from '../components/BusViewer.jsx';
 import '../styles/detalle.css';
 
 const S = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true };
@@ -151,8 +152,10 @@ export default function Detalle() {
 
                 <div className="dt-unidad">
                   <span className="dt-unidad__etiqueta">{etiquetaUnidad}</span>
-                  {/*modelado 3D del camión */}
-                  <div className="dt-unidad__visor" id="visor-3d" />
+                  <BusViewer
+                    routeColor={color}
+                    targetMeshName="franja_ruta"
+                  />
                 </div>
               </section>
             </div>
