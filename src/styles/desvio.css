@@ -1,0 +1,59 @@
+.desvio-aviso {
+  margin: 16px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--route-blue-border, var(--dt-azul-claro, #BADCEF));
+  border-left: 5px solid var(--route-red, var(--dt-rojo, #BF0F3E));
+  border-radius: 10px;
+  background: var(--route-cream, var(--dt-crema, #EEF2CC));
+  color: var(--route-navy, var(--dt-tinta, #12284C));
+}
+
+.desvio-aviso__encabezado {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.desvio-aviso__encabezado > span {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--route-red, var(--dt-rojo, #BF0F3E));
+  color: #fff;
+  font-weight: 800;
+}
+
+.desvio-aviso h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.desvio-aviso p {
+  margin: 8px 0;
+  line-height: 1.5;
+}
+
+.desvio-aviso dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.desvio-aviso dl div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.desvio-aviso dt {
+  font-weight: 700;
+}
+
+.desvio-aviso dd {
+  margin: 0;
+}
