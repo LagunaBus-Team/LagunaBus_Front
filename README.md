@@ -30,7 +30,8 @@ Para desarrollo local, copia `.env.example` a `.env.local` y ajusta las URLs si 
 ## Gestión de camión (administración)
 
 - `/admin/camiones` y la vista de usuario usan el mismo visor 3D; carga las texturas de piso, placas y sillas de `public/models/autobus` y renderiza los vidrios translúcidos. El color de ruta solo modifica el material de carrocería configurable.
-- Guardar actualiza `color_hex` de la ruta mediante `PATCH /api/v1/rutas/:id`; es una configuración de color asociada a la ruta, no un registro independiente de unidades.
+- Guardar actualiza `color_hex` y `texto_frente_1`, `texto_frente_2`, `texto_lado_izq` y `texto_lado_der` mediante `PATCH /api/v1/rutas/:id`; son datos de configuración asociados a la ruta, no un registro independiente de unidades.
+- `/admin/camiones` carga los cuatro textos al cambiar de ruta y los guarda junto con el color. `Camion.jsx` y `Detalle.jsx` pasan los valores a `BusViewer.jsx`, que los dibuja con `CanvasTexture` en el frente y los dos costados del modelo.
 
 ## Módulo de paradas (CM-29)
 
