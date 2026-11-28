@@ -27,11 +27,18 @@ Para desarrollo local, copia `.env.example` a `.env.local` y ajusta las URLs si 
 - El contrato de rutas no incluye zona, paradas, teléfonos ni unidades; esas secciones de demostración se retiraron en lugar de presentarlas como datos reales.
 - Configura `VITE_API_URL` con el origen del backend y permite el origen del Front en `CORS_ORIGIN`. No se añade fallback a datos mock si la API falla.
 
-## Gestión de camión (administración)
+## Módulo de unidades admin (CM-35)
 
 - `/admin/camiones` y la vista de usuario usan el mismo visor 3D; carga las texturas de piso, placas y sillas de `public/models/autobus` y renderiza los vidrios translúcidos. El color de ruta solo modifica el material de carrocería configurable.
 - Guardar actualiza `color_hex` y `texto_frente_1`, `texto_frente_2`, `texto_lado_izq` y `texto_lado_der` mediante `PATCH /api/v1/rutas/:id`; son datos de configuración asociados a la ruta, no un registro independiente de unidades.
 - `/admin/camiones` carga los cuatro textos al cambiar de ruta y los guarda junto con el color. `Camion.jsx` y `Detalle.jsx` pasan los valores a `BusViewer.jsx`, que los dibuja con `CanvasTexture` en el frente y los dos costados del modelo.
+
+## Desvíos temporales (CM-38)
+
+- `/admin/rutas`: el administrador puede registrar un desvío de una ruta activa indicando motivo, fechas de inicio/fin y geometría alterna GeoJSON `LineString`. Las fechas se envían en ISO 8601 con zona UTC; el backend valida el rol, la propiedad de la ruta y los periodos solapados.
+- `/rutas` y `/detalle`: muestran un aviso para las rutas cuyo backend entrega `desvio_temporal` vigente, incluyendo motivo y fechas. El Front no calcula ni publica rutas alternas automáticamente.
+- La geometría base se conserva; si una ruta aún no tiene geometría, se debe agregar en el formulario de edición antes de programar un desvío.
+
 
 ## Módulo de paradas (CM-29)
 
@@ -55,6 +62,7 @@ La disponibilidad local de estas pantallas depende de usar la rama CM-29 y ejecu
 ## Comprobación
 
 ```powershell
+npm test
 npm run build
 ```
 

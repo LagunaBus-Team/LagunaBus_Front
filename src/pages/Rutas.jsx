@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import logoLetras from '../assets/images/logo-letras.svg';
+import AvisoDesvio from '../components/AvisoDesvio.jsx';
 import MapaRuta from '../components/MapaRuta.jsx';
 import SkeletonLoader from '../components/SkeletonLoader.jsx';
 import { apiRouteStops } from '../services/apiRouteStops.js';
@@ -293,6 +294,7 @@ function Rutas() {
                 <span className="rutas-card__copy">
                   <strong>{item.nombre}</strong>
                   {item.estado_dato && <span>{item.estado_dato}</span>}
+                  {item.desvio_temporal && <span className="rutas-card__detour">Desvío vigente</span>}
                 </span>
                 <span className="rutas-card__arrow" aria-hidden="true">›</span>
               </button>
@@ -313,6 +315,8 @@ function Rutas() {
                   {ruta.numero != null && ruta.numero !== '' && <p>Número: {ruta.numero}</p>}
                 </div>
               </header>
+
+              <AvisoDesvio desvio={ruta.desvio_temporal} />
 
               {datosTarifaHorario.length > 0 && (
                 <div className="rutas-facts">

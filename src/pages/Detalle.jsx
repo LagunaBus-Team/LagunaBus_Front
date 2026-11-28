@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import AvisoDesvio from '../components/AvisoDesvio.jsx';
 import { apiRutas } from '../services/apiRutas';
 import { apiRouteStops } from '../services/apiRouteStops';
 import MapaRuta from '../components/MapaRuta.jsx';
@@ -102,6 +103,8 @@ export default function Detalle() {
           </select>
         )}
       </div>
+
+      {ruta && <AvisoDesvio desvio={ruta.desvio_temporal} />}
 
       {ruta && (
         <>
