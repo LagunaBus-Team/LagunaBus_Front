@@ -6,6 +6,7 @@ import MapaRuta from '../components/MapaRuta.jsx';
 import SkeletonLoader from '../components/SkeletonLoader.jsx';
 import { apiRouteStops } from '../services/apiRouteStops.js';
 import { apiRutas } from '../services/apiRutas.js';
+import { obtenerGeometriaVigente } from '../utils/desvios.js';
 import '../styles/rutas.css';
 
 function RoutesListSkeleton() {
@@ -193,6 +194,12 @@ function Rutas() {
   const paradasConCoords = paradasRuta.filter((parada) => (
     parada.latitud != null && parada.longitud != null
   ));
+  const vistaMapa = obtenerGeometriaVigente(ruta, paradasConCoords);
+  const tieneMapa = Boolean(vistaMapa.geometria) || paradasConCoords.length > 0;
+  const geometriaMapa = vistaMapa.tieneDesvio || paradasConCoords.length < 2
+    ? vistaMapa.geometria ?? undefined
+    : undefined;
+  const colorMapa = vistaMapa.tieneDesvio ? '#C4103F' : ruta?.color_hex ?? '#1F4E8C';
   const detallesRuta = ruta ? [
     ['Descripción', ruta.descripcion],
     ['Color', ruta.color_hex],
@@ -341,28 +348,47 @@ function Rutas() {
                 <div className="rutas-section-heading">
                   <div>
                     <h3>Trayecto de la ruta</h3>
-                    <p>Consulta en el mapa las paradas registradas para esta ruta.</p>
+                    <p>
+                      {vistaMapa.tieneDesvio
+                        ? 'La línea roja conecta las paradas siguiendo el desvío; la línea punteada muestra la ruta base.'
+                        : 'Consulta en el mapa las paradas registradas para esta ruta.'}
+                    </p>
                   </div>
                   {!cargandoParadas && !errorParadas && (
                     <span className="rutas-state">
-                      {paradasConCoords.length} paradas con coordenadas
+                      {vistaMapa.tieneDesvio
+                        ? 'Desvío vigente'
+                        : `${paradasConCoords.length} paradas con coordenadas`}
                     </span>
                   )}
                 </div>
-                {cargandoParadas ? (
+                {cargandoParadas && !tieneMapa ? (
                   <div className="rutas-public-map__skeleton" role="status" aria-label="Cargando mapa de paradas">
                     <SkeletonLoader width="100%" height={340} borderRadius={12} />
                   </div>
-                ) : errorParadas ? (
+                ) : errorParadas && !tieneMapa ? (
                   <p className="rutas-api-message rutas-api-message--error" role="alert">{errorParadas}</p>
-                ) : paradasConCoords.length > 0 ? (
-                  <div className="rutas-public-map__frame">
-                    <MapaRuta
-                      paradas={paradasConCoords}
-                      colorLinea={ruta.color_hex ?? '#1F4E8C'}
-                      altura={340}
-                    />
-                  </div>
+                ) : tieneMapa ? (
+                  <>
+                    {errorParadas && (
+                      <p className="rutas-api-message rutas-api-message--error" role="alert">{errorParadas}</p>
+                    )}
+                    <div className="rutas-public-map__frame">
+                      <MapaRuta
+                        paradas={paradasConCoords}
+                        geometria={geometriaMapa}
+                        geometriaBase={vistaMapa.tieneDesvio ? vistaMapa.geometriaBase ?? undefined : undefined}
+                        colorLinea={colorMapa}
+                        altura={340}
+                        trazarPorCalles={vistaMapa.tieneDesvio}
+                        trazarBasePorCalles={vistaMapa.tieneDesvio && paradasConCoords.length >= 2}
+                        mostrarLeyenda={vistaMapa.tieneDesvio}
+                        etiquetaMapa={vistaMapa.tieneDesvio
+                          ? 'Mapa del desvío vigente de la ruta'
+                          : 'Mapa del trayecto de la ruta'}
+                      />
+                    </div>
+                  </>
                 ) : (
                   <p className="rutas-empty">
                     {paradasRuta.length > 0
