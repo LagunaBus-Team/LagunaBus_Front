@@ -30,3 +30,55 @@ main {
   outline: 3px solid #1d70a2;
   outline-offset: 3px;
 }
+
+.mapa-ruta {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+}
+
+.mapa-ruta.mapa-ruta--seleccion { cursor: crosshair; }
+
+.mapa-ruta__estado {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 500;
+  max-width: calc(100% - 20px);
+  padding: 6px 9px;
+  border: 1px solid rgba(18, 40, 76, 0.16);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #334155;
+  box-shadow: 0 2px 8px rgba(18, 40, 76, 0.12);
+  font-size: 0.72rem;
+  line-height: 1.3;
+  pointer-events: none;
+}
+
+.mapa-ruta__leyenda {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  z-index: 500;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 7px 10px;
+  border: 1px solid rgba(18, 40, 76, 0.16);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #334155;
+  box-shadow: 0 2px 8px rgba(18, 40, 76, 0.12);
+  font-size: 0.72rem;
+  line-height: 1.3;
+  pointer-events: none;
+}
+.mapa-ruta__leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+.mapa-ruta__leyenda i { width: 20px; height: 4px; border-radius: 999px; }
+.mapa-ruta__leyenda .mapa-ruta__leyenda-base {
+  height: 0;
+  border-top: 3px dashed #64748B;
+  border-radius: 0;
+  background: transparent;
+}
