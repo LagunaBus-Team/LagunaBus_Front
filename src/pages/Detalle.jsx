@@ -4,6 +4,7 @@ import AvisoDesvio from '../components/AvisoDesvio.jsx';
 import { apiRutas } from '../services/apiRutas';
 import { apiRouteStops } from '../services/apiRouteStops';
 import MapaRuta from '../components/MapaRuta.jsx';
+import { obtenerGeometriaVigente } from '../utils/desvios.js';
 import BusViewer from '../components/BusViewer.jsx';
 import '../styles/detalle.css';
 
@@ -46,11 +47,19 @@ export default function Detalle() {
   }, [rutaId]);
 
   const ruta = useMemo(() => rutas.find(r => r.id === rutaId) ?? null, [rutas, rutaId]);
-  const paradasConCoords = paradas.filter(p => p.latitud != null);
+  const paradasConCoords = paradas.filter((p) => (
+    Number.isFinite(Number(p.latitud)) && Number.isFinite(Number(p.longitud))
+  ));
+  const vistaMapa = obtenerGeometriaVigente(ruta, paradasConCoords);
+  const tieneMapa = Boolean(vistaMapa.geometria) || paradasConCoords.length > 0;
+  const geometriaMapa = vistaMapa.tieneDesvio || paradasConCoords.length < 2
+    ? vistaMapa.geometria ?? undefined
+    : undefined;
 
   const origen  = paradas[0]?.nombre;
   const destino = paradas.length > 1 ? paradas[paradas.length - 1].nombre : null;
   const color   = ruta?.color_hex ?? '#BF0F3E';
+  const colorMapa = vistaMapa.tieneDesvio ? '#C4103F' : color;
   const hhmm    = h => (h ? String(h).slice(0, 5) : h); 
 
   const unidadCodigo   = ruta?.unidad_codigo ?? null;
@@ -162,16 +171,32 @@ export default function Detalle() {
 
           </div>
 
-          {cargandoP ? (
+          {cargandoP && !tieneMapa ? (
             <div className="dt-skeleton" style={{ height: 320, marginTop: 28 }} />
-          ) : paradasConCoords.length > 0 ? (
+          ) : tieneMapa ? (
             <section className="dt-mapa" aria-label="Trayecto de la ruta">
               <div className="dt-seccion__cab">
                 <h2 className="dt-seccion__titulo">Trayecto de la ruta</h2>
-                <span className="dt-tag-amarillo">{paradasConCoords.length} paradas con coordenadas</span>
+                <span className="dt-tag-amarillo">
+                  {vistaMapa.tieneDesvio
+                    ? 'Desvío vigente'
+                    : `${paradasConCoords.length} paradas con coordenadas`}
+                </span>
               </div>
               <div className="dt-mapa__marco">
-                <MapaRuta paradas={paradasConCoords} colorLinea={color} altura={320} />
+                <MapaRuta
+                  paradas={paradasConCoords}
+                  geometria={geometriaMapa}
+                  geometriaBase={vistaMapa.tieneDesvio ? vistaMapa.geometriaBase ?? undefined : undefined}
+                  colorLinea={colorMapa}
+                  altura={320}
+                  trazarPorCalles={vistaMapa.tieneDesvio}
+                  trazarBasePorCalles={vistaMapa.tieneDesvio && paradasConCoords.length >= 2}
+                  mostrarLeyenda={vistaMapa.tieneDesvio}
+                  etiquetaMapa={vistaMapa.tieneDesvio
+                    ? 'Mapa del desvío vigente de la ruta'
+                    : 'Mapa del trayecto de la ruta'}
+                />
               </div>
             </section>
           ) : null}

@@ -35,6 +35,12 @@
   margin: 8px 0;
   line-height: 1.5;
 }
+.desvio-aviso .desvio-aviso__instruccion {
+  margin: 0 0 8px;
+  color: var(--route-navy-soft, var(--dt-gris, #5B6578));
+  font-size: 0.82rem;
+  font-weight: 600;
+}
 
 .desvio-aviso dl {
   display: flex;

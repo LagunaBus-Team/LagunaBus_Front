@@ -17,6 +17,9 @@ export default function AvisoDesvio({ desvio }) {
         <h3>Desvío temporal vigente</h3>
       </div>
       <p>{desvio.motivo}</p>
+      <p className="desvio-aviso__instruccion">
+        En el mapa, la línea roja muestra el tramo alternativo entre paradas; la línea punteada muestra el trayecto normal.
+      </p>
       <dl>
         <div>
           <dt>Desde</dt>

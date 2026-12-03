@@ -2,10 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import SkeletonLoader from '../../components/SkeletonLoader.jsx';
 import AvisoDesvio from '../../components/AvisoDesvio.jsx';
-import MapaRuta from '../../components/MapaRuta.jsx';
+import MapaRuta, { geometriaAPuntos, puntosALinea } from '../../components/MapaRuta.jsx';
 import { apiRutas } from '../../services/apiRutas.js';
 import { apiRouteStops } from '../../services/apiRouteStops.js';
-import { crearPayloadDesvio } from '../../utils/desvios.js';
+import { crearPayloadDesvio, obtenerGeometriaVigente } from '../../utils/desvios.js';
 import '../../styles/rutas.css';
 
 function ListSkeleton() {
@@ -46,11 +46,26 @@ const S = { viewBox:'0 0 24 24', fill:'none', stroke:'currentColor', strokeLinec
 const IcoMas    = () => <svg width="13" height="13" strokeWidth="2.5" {...S}><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>;
 const IcoParada = () => <svg width="16" height="16" strokeWidth="2" {...S}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>;
 
-const CAMPOS = [
-  'numero','nombre','descripcion','tarifa',
-  'horario_inicio','horario_fin','frecuencia_minutos',
-  'color_hex','activo','estado_dato','fuente_dato',
-  'verificado_en','geometria_original','geometria_actual',
+const COLORES_RUTA = [
+  { valor: '#1F4E8C', nombre: 'Azul' },
+  { valor: '#C4103F', nombre: 'Rojo' },
+  { valor: '#2E7D32', nombre: 'Verde' },
+  { valor: '#F9A825', nombre: 'Ámbar' },
+  { valor: '#6A1B9A', nombre: 'Morado' },
+  { valor: '#00838F', nombre: 'Turquesa' },
+  { valor: '#EF6C00', nombre: 'Naranja' },
+  { valor: '#455A64', nombre: 'Gris' },
+];
+
+const MOTIVOS_DESVIO = [
+  'Obras en la vía',
+  'Accidente vehicular',
+  'Cierre de calle',
+  'Evento especial',
+  'Condiciones climáticas',
+  'Reparación de pavimento',
+  'Manifestación',
+  'Inundación o deslave',
 ];
 
 function valInicio(r) {
@@ -67,15 +82,15 @@ function valInicio(r) {
     estado_dato:        r?.estado_dato        ?? 'demo',
     fuente_dato:        r?.fuente_dato        ?? '',
     verificado_en:      r?.verificado_en      ?? '',
-    geometria_original: r?.geometria_original ? JSON.stringify(r.geometria_original, null, 2) : '',
-    geometria_actual:   r?.geometria_actual   ? JSON.stringify(r.geometria_actual,   null, 2) : '',
+    geometria_original: r?.geometria_original ?? null,
+    geometria_actual:   r?.geometria_actual   ?? null,
   };
 }
 
 function valoresDesvioInicio() {
   return {
     motivo: '',
-    geometria_nueva: '',
+    geometria_nueva: null,
     fecha_inicio: '',
     fecha_fin: '',
   };
@@ -88,11 +103,35 @@ function numOpc(v, campo) {
   return n;
 }
 function geoOpc(v, campo) {
-  if (!v?.trim()) return null;
-  try { return JSON.parse(v); }
-  catch { throw new Error(`${campo} debe contener JSON válido.`); }
+  if (v == null || v === '') return null;
+  let geometria = v;
+  if (typeof geometria === 'string') {
+    try { geometria = JSON.parse(geometria); }
+    catch { throw new Error(`${campo} debe ser un trayecto seleccionado en el mapa.`); }
+  }
+  const coordenadasValidas = (punto) => (
+    Array.isArray(punto)
+    && punto.length === 2
+    && Number.isFinite(punto[0])
+    && Number.isFinite(punto[1])
+    && punto[0] >= -180
+    && punto[0] <= 180
+    && punto[1] >= -90
+    && punto[1] <= 90
+  );
+  if (geometria?.type !== 'LineString'
+    || !Array.isArray(geometria.coordinates)
+    || geometria.coordinates.length < 2
+    || !geometria.coordinates.every(coordenadasValidas)) {
+    throw new Error(`${campo} debe tener al menos dos puntos seleccionados en el mapa.`);
+  }
+  return geometria;
 }
 function hacerPayload(v) {
+  const color = v.color_hex?.trim() ?? '';
+  if (color && !/^#[\da-fA-F]{6}$/.test(color)) {
+    throw new Error('El color de la ruta debe tener el formato #RRGGBB.');
+  }
   return {
     nombre:             v.nombre.trim(),
     numero:             v.numero.trim() || null,
@@ -102,7 +141,7 @@ function hacerPayload(v) {
     horario_inicio:     v.horario_inicio || null,
     horario_fin:        v.horario_fin    || null,
     descripcion:        v.descripcion   || null,
-    color_hex:          v.color_hex     || null,
+    color_hex:          color           || null,
     estado_dato:        v.estado_dato,
     fuente_dato:        v.fuente_dato   || null,
     verificado_en:      v.verificado_en || null,
@@ -128,19 +167,22 @@ export default function Rutas() {
   const [modoForm,     setModoForm]     = useState(false);
   const [creando,      setCreando]      = useState(false);
   const [valores,      setValores]      = useState(() => valInicio(null));
+  const [geometriaEdicion, setGeometriaEdicion] = useState(null);
   const [paradasRuta,  setParadasRuta]  = useState([]);
   const [mostrarFormDesvio, setMostrarFormDesvio] = useState(false);
   const [valoresDesvio, setValoresDesvio] = useState(valoresDesvioInicio);
+  const [inicioDesvioId, setInicioDesvioId] = useState('');
+  const [finDesvioId, setFinDesvioId] = useState('');
   const [guardandoDesvio, setGuardandoDesvio] = useState(false);
   const [errorDesvio, setErrorDesvio] = useState('');
   const [exitoDesvio, setExitoDesvio] = useState('');
 
   useEffect(() => {
-    if (!rutaId || modoForm) { setParadasRuta([]); return; }
+    if (!rutaId) { setParadasRuta([]); return; }
     apiRouteStops.paradasDeRuta(rutaId)
       .then(data => setParadasRuta(data.sort((a, b) => a.orden - b.orden)))
       .catch(() => setParadasRuta([]));
-  }, [rutaId, modoForm]);
+  }, [rutaId]);
 
   useEffect(() => {
     const c = new AbortController();
@@ -181,9 +223,11 @@ export default function Rutas() {
     setModoForm(false); setCreando(false); setError(''); setErrorForm('');
     setMostrarFormDesvio(false); setErrorDesvio(''); setExitoDesvio('');
     setRuta(item); setRutaId(item.id);
+    setGeometriaEdicion(item.geometria_actual ?? item.geometria_original ?? null);
   }
   function abrirNueva() {
-    setValores(valInicio(null)); setCreando(true); setModoForm(true); setError(''); setErrorForm('');
+    setValores(valInicio(null)); setGeometriaEdicion(null);
+    setCreando(true); setModoForm(true); setError(''); setErrorForm('');
   }
   function cambiarCampo(e) {
     const { name, type, checked, value } = e.target;
@@ -192,8 +236,15 @@ export default function Rutas() {
   async function guardar(e) {
     e && e.preventDefault(); setErrorForm('');
     let payload;
-    try { payload = hacerPayload(valores); }
-    catch (err) { setErrorForm(err.message); return; }
+    try {
+      payload = hacerPayload(valores);
+      const tieneGeometriaPrevia = Boolean(ruta?.geometria_original || ruta?.geometria_actual);
+      if (creando || !tieneGeometriaPrevia) {
+        payload.geometria_original = geoOpc(geometriaEdicion, 'El trayecto de la ruta');
+      } else {
+        payload.geometria_actual = geoOpc(geometriaEdicion, 'El trayecto de la ruta');
+      }
+    } catch (err) { setErrorForm(err.message); return; }
     setGuardando(true);
     try {
       const g = creando
@@ -210,6 +261,7 @@ export default function Rutas() {
         return sig.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
       });
       setRutaId(rutaGuardada.id); setRuta(rutaGuardada); setValores(valInicio(rutaGuardada));
+      setGeometriaEdicion(rutaGuardada.geometria_actual ?? rutaGuardada.geometria_original ?? null);
       setCreando(false); setModoForm(false);
     } catch (err) { setErrorForm(err.message); }
     finally { setGuardando(false); }
@@ -230,12 +282,57 @@ export default function Rutas() {
     setValoresDesvio((actual) => ({ ...actual, [name]: value }));
   }
 
+  function seleccionarParadaDesvio(parada) {
+    const clave = parada.claveDesvio;
+    if (!inicioDesvioId || finDesvioId) {
+      setInicioDesvioId(clave);
+      setFinDesvioId('');
+      setValoresDesvio((actual) => ({ ...actual, geometria_nueva: null }));
+      setErrorDesvio('');
+      return;
+    }
+
+    if (clave === inicioDesvioId) {
+      setInicioDesvioId('');
+      setValoresDesvio((actual) => ({ ...actual, geometria_nueva: null }));
+      setErrorDesvio('');
+      return;
+    }
+    const inicio = paradasDesvio.find((item) => item.claveDesvio === inicioDesvioId);
+    if (!inicio
+      || (Math.abs(Number(inicio.latitud) - Number(parada.latitud)) < 1e-6
+        && Math.abs(Number(inicio.longitud) - Number(parada.longitud)) < 1e-6)) {
+      setErrorDesvio('Elige dos paradas con ubicaciones distintas.');
+      return;
+    }
+    if (puntosEdicionDesvio.length < 2) {
+      setErrorDesvio('Dibuja al menos un tramo desde la parada de inicio antes de elegir el fin.');
+      return;
+    }
+
+    setFinDesvioId(clave);
+    setValoresDesvio((actual) => ({
+      ...actual,
+      geometria_nueva: puntosALinea([
+        ...puntosEdicionDesvio,
+        [Number(parada.latitud), Number(parada.longitud)],
+      ]),
+    }));
+    setErrorDesvio('');
+  }
+
   async function guardarDesvio(event) {
     event.preventDefault();
     setErrorDesvio('');
 
     let payload;
     try {
+      if (!inicioDesvioId || !finDesvioId || inicioDesvioId === finDesvioId) {
+        throw new Error('Selecciona dos paradas distintas para iniciar y terminar el desvío.');
+      }
+      if (puntosEdicionDesvio.length < 3) {
+        throw new Error('Agrega al menos un punto al recorrido entre las dos paradas.');
+      }
       payload = crearPayloadDesvio(valoresDesvio);
     } catch (err) {
       setErrorDesvio(err.message);
@@ -264,6 +361,8 @@ export default function Rutas() {
         item.id === rutaActualizada.id ? rutaActualizada : item
       )));
       setValoresDesvio(valoresDesvioInicio());
+      setInicioDesvioId('');
+      setFinDesvioId('');
       setMostrarFormDesvio(false);
       setExitoDesvio('Desvío registrado. El aviso se mostrará durante su vigencia.');
     } catch (err) {
@@ -276,6 +375,39 @@ export default function Rutas() {
   const detallePendiente = cargandoDet || Boolean(rutaId && ruta?.id !== rutaId);
   const conteoActivas    = rutas.filter(r => r.activo).length;
   const tieneGeometriaBase = Boolean(ruta?.geometria_actual ?? ruta?.geometria_original);
+  const geometriaRuta = ruta?.geometria_actual ?? ruta?.geometria_original ?? null;
+  const vistaMapa = obtenerGeometriaVigente(ruta, paradasRuta);
+  const paradasConCoordsRuta = paradasRuta.filter((parada) => (
+    parada.latitud != null && parada.longitud != null
+      && Number.isFinite(Number(parada.latitud)) && Number.isFinite(Number(parada.longitud))
+  ));
+  const tieneMapa = Boolean(vistaMapa.geometria) || paradasConCoordsRuta.length > 0;
+  const geometriaMapa = vistaMapa.tieneDesvio || paradasConCoordsRuta.length < 2
+    ? vistaMapa.geometria ?? undefined
+    : undefined;
+  const colorMapa = vistaMapa.tieneDesvio ? '#C4103F' : ruta?.color_hex ?? '#1F4E8C';
+  const puntosEdicionRuta = useMemo(() => geometriaAPuntos(geometriaEdicion), [geometriaEdicion]);
+  const puntosEdicionDesvio = useMemo(
+    () => geometriaAPuntos(valoresDesvio.geometria_nueva),
+    [valoresDesvio.geometria_nueva]
+  );
+  const paradasDesvio = useMemo(
+    () => paradasRuta
+      .filter((parada) => parada.latitud != null && parada.longitud != null
+        && Number.isFinite(Number(parada.latitud)) && Number.isFinite(Number(parada.longitud)))
+      .map((parada, indice) => ({
+        ...parada,
+        claveDesvio: `${parada.id ?? indice}:${parada.sentido ?? ''}:${parada.orden ?? indice}`,
+      })),
+    [paradasRuta]
+  );
+  const geometriaParadasRuta = useMemo(
+    () => puntosALinea(paradasDesvio.map((parada) => [Number(parada.latitud), Number(parada.longitud)])),
+    [paradasDesvio]
+  );
+  const paradaInicioDesvio = paradasDesvio.find((parada) => parada.claveDesvio === inicioDesvioId) ?? null;
+  const paradaFinDesvio = paradasDesvio.find((parada) => parada.claveDesvio === finDesvioId) ?? null;
+  const puntosIntermediosDesvio = Math.max(0, puntosEdicionDesvio.length - (paradaFinDesvio ? 2 : paradaInicioDesvio ? 1 : 0));
 
   return (
     <div className="admin-content rutas-admin" style={{ display:'block', background:'transparent', minHeight:'unset' }}>
@@ -344,7 +476,7 @@ export default function Rutas() {
             <div className="rutas-admin__card-heading">
               <div>
                 <h2>{creando ? 'Nueva ruta' : 'Editar ruta'}</h2>
-                <p>Los campos coinciden con el contrato del backend.</p>
+                <p>Define los datos de la ruta y dibuja su trayecto directamente en el mapa.</p>
               </div>
               <div className="rutas-admin__actions">
                 <button className="rutas-button rutas-button--secondary" type="button"
@@ -380,10 +512,43 @@ export default function Rutas() {
                   <input name="horario_fin" value={valores.horario_fin} onChange={cambiarCampo} placeholder="22:30" />
                 </label>
               </div>
-              <div className="rutas-form-grid rutas-form-grid--three">
-                <label className="rutas-field">Color hex
-                  <input name="color_hex" value={valores.color_hex} onChange={cambiarCampo} placeholder="#RRGGBB" />
-                </label>
+              <div className="rutas-form-grid rutas-form-grid--settings">
+                <div className="rutas-color-control">
+                  <label className="rutas-field" htmlFor="ruta-color">Color de la ruta trazada
+                    <input
+                      id="ruta-color"
+                      name="color_hex"
+                      value={valores.color_hex}
+                      onChange={cambiarCampo}
+                      placeholder="#RRGGBB"
+                      pattern="#[0-9A-Fa-f]{6}"
+                      maxLength={7}
+                    />
+                  </label>
+                  <div className="rutas-color-palette" role="group" aria-label="Paleta de colores para la ruta">
+                    {COLORES_RUTA.map(({ valor, nombre }) => {
+                      const activo = valores.color_hex?.toUpperCase() === valor;
+                      return (
+                        <button
+                          key={valor}
+                          type="button"
+                          className={`rutas-color-swatch${activo ? ' is-active' : ''}`}
+                          style={{
+                            backgroundColor: valor,
+                            color: valor === '#F9A825' ? '#0F2A55' : '#fff',
+                          }}
+                          onClick={() => setValores(actual => ({ ...actual, color_hex: valor }))}
+                          aria-label={`Usar color ${nombre}`}
+                          aria-pressed={activo}
+                          title={nombre}
+                        >
+                          {activo && <span aria-hidden="true">✓</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="rutas-admin__form-help">Este color se usa para dibujar el trayecto en el mapa.</p>
+                </div>
                 <label className="rutas-field">Estado del dato
                   <select name="estado_dato" value={valores.estado_dato} onChange={cambiarCampo}>
                     <option value="demo">Demo</option>
@@ -405,17 +570,53 @@ export default function Rutas() {
                   <input name="fuente_dato" value={valores.fuente_dato} onChange={cambiarCampo} />
                 </label>
               </div>
-              <div className="rutas-form-grid rutas-form-grid--two">
-                <label className="rutas-field">Geometría original (GeoJSON LineString)
-                  <textarea name="geometria_original" value={valores.geometria_original}
-                    onChange={cambiarCampo} rows={5}
-                    placeholder='{"type":"LineString","coordinates":[[-103.45,25.55],[-103.44,25.56]]}' />
-                </label>
-                <label className="rutas-field">Geometría actual (opcional)
-                  <textarea name="geometria_actual" value={valores.geometria_actual}
-                    onChange={cambiarCampo} rows={5}
-                    placeholder="Deja vacío si la ruta sigue su geometría original." />
-                </label>
+              <div className="rutas-geometry-editor">
+                <div className="rutas-geometry-editor__heading">
+                  <div>
+                    <h3>Trayecto de la ruta</h3>
+                    <p>Haz clic en el mapa para agregar puntos en el orden del recorrido.</p>
+                  </div>
+                  <div className="rutas-geometry-editor__controls">
+                    <span className="rutas-badge">{puntosEdicionRuta.length} puntos</span>
+                    <button
+                      className="rutas-button rutas-button--secondary"
+                      type="button"
+                      onClick={() => setGeometriaEdicion(puntosALinea(puntosEdicionRuta.slice(0, -1)))}
+                      disabled={guardando || puntosEdicionRuta.length === 0}
+                    >
+                      Deshacer
+                    </button>
+                    <button
+                      className="rutas-button rutas-button--secondary"
+                      type="button"
+                      onClick={() => setGeometriaEdicion(null)}
+                      disabled={guardando || puntosEdicionRuta.length === 0}
+                    >
+                      Limpiar
+                    </button>
+                  </div>
+                </div>
+                <div className="rutas-geometry-editor__map">
+                  <MapaRuta
+                    geometria={geometriaEdicion}
+                    geometriaBase={creando ? undefined : (valores.geometria_original ?? valores.geometria_actual ?? undefined)}
+                    paradas={creando ? [] : paradasRuta}
+                    colorLinea={valores.color_hex || '#1F4E8C'}
+                    altura={340}
+                    trazarPorCalles
+                    onCambiarGeometria={setGeometriaEdicion}
+                    etiquetaMapa="Mapa para dibujar el trayecto de la ruta"
+                  />
+                  {puntosEdicionRuta.length === 0 && (
+                    <div className="rutas-geometry-editor__hint">Selecciona el primer punto del trayecto.</div>
+                  )}
+                  {puntosEdicionRuta.length === 1 && (
+                    <div className="rutas-geometry-editor__hint">Agrega al menos un punto más para guardar el trayecto.</div>
+                  )}
+                </div>
+                <p className="rutas-admin__form-help">
+                  Puedes usar «Deshacer» para quitar el último punto o «Limpiar» para empezar de nuevo.
+                </p>
               </div>
             </form>
           </div>
@@ -451,6 +652,7 @@ export default function Rutas() {
                   <button className="rutas-button rutas-button--secondary" type="button"
                     onClick={() => {
                       setValores(valInicio(ruta));
+                      setGeometriaEdicion(ruta.geometria_actual ?? ruta.geometria_original ?? null);
                       setCreando(false);
                       setMostrarFormDesvio(false);
                       setModoForm(true);
@@ -460,6 +662,8 @@ export default function Rutas() {
                     <button className="rutas-button rutas-button--secondary" type="button"
                       onClick={() => {
                         setValoresDesvio(valoresDesvioInicio());
+                        setInicioDesvioId('');
+                        setFinDesvioId('');
                         setErrorDesvio('');
                         setExitoDesvio('');
                         setMostrarFormDesvio(true);
@@ -532,18 +736,44 @@ export default function Rutas() {
                 <div className="rutas-admin__card-heading">
                   <div>
                     <h2 id="desvio-form-title">Programar desvío temporal</h2>
-                    <p>Indica el motivo, el periodo y la geometría alterna que publicará el backend.</p>
+                    <p>Elige dos paradas de esta ruta y dibuja el recorrido alternativo entre ellas.</p>
                   </div>
                   <button className="rutas-button rutas-button--secondary" type="button"
-                    onClick={() => { setMostrarFormDesvio(false); setErrorDesvio(''); }}
+                    onClick={() => {
+                      setMostrarFormDesvio(false);
+                      setInicioDesvioId('');
+                      setFinDesvioId('');
+                      setValoresDesvio(valoresDesvioInicio());
+                      setErrorDesvio('');
+                    }}
                     disabled={guardandoDesvio}>Cancelar</button>
                 </div>
                 {errorDesvio && <p className="rutas-api-message rutas-api-message--error" role="alert">{errorDesvio}</p>}
                 <form onSubmit={guardarDesvio} className="rutas-route-form">
-                  <label className="rutas-field">Motivo
-                    <input name="motivo" value={valoresDesvio.motivo} onChange={cambiarCampoDesvio}
-                      required maxLength={2000} />
+                  <label className="rutas-field" htmlFor="desvio-motivo">Motivo del desvío
+                    <input
+                      id="desvio-motivo"
+                      name="motivo"
+                      value={valoresDesvio.motivo}
+                      onChange={cambiarCampoDesvio}
+                      required
+                      maxLength={2000}
+                    />
                   </label>
+                  <div className="rutas-suggestions" role="group" aria-label="Motivos sugeridos para el desvío">
+                    {MOTIVOS_DESVIO.map((motivo) => (
+                      <button
+                        key={motivo}
+                        type="button"
+                        className={valoresDesvio.motivo === motivo ? 'is-active' : ''}
+                        onClick={() => setValoresDesvio(actual => ({ ...actual, motivo }))}
+                        aria-pressed={valoresDesvio.motivo === motivo}
+                      >
+                        {motivo}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="rutas-admin__form-help">Elige una sugerencia o escribe un motivo más específico.</p>
                   <div className="rutas-form-grid rutas-form-grid--two">
                     <label className="rutas-field">Fecha y hora de inicio
                       <input name="fecha_inicio" type="datetime-local" value={valoresDesvio.fecha_inicio}
@@ -554,19 +784,106 @@ export default function Rutas() {
                         onChange={cambiarCampoDesvio} required />
                     </label>
                   </div>
-                  <label className="rutas-field">
-                    Geometría alterna (GeoJSON LineString)
-                    <textarea name="geometria_nueva" value={valoresDesvio.geometria_nueva}
-                      onChange={cambiarCampoDesvio} rows={5} required
-                      aria-describedby="desvio-geometry-help"
-                      placeholder='{"type":"LineString","coordinates":[[-103.46,25.54],[-103.43,25.57]]}' />
-                  </label>
-                  <p id="desvio-geometry-help" className="rutas-admin__form-help">
-                    Las coordenadas deben ser pares [longitud, latitud]. El periodo no puede traslaparse con otro desvío de esta ruta.
-                  </p>
+                  {paradasDesvio.length < 2 && (
+                    <p className="rutas-api-message rutas-api-message--error" role="alert">
+                      Esta ruta necesita al menos dos paradas con coordenadas para programar un desvío.
+                    </p>
+                  )}
+                  <div className="rutas-geometry-editor">
+                    <div className="rutas-geometry-editor__heading">
+                      <div>
+                        <h3>Recorrido del desvío</h3>
+                        <p>Elige una parada de inicio, dibuja el recorrido y toca una parada de color para terminar.</p>
+                      </div>
+                      <div className="rutas-geometry-editor__controls">
+                        <span className="rutas-badge">{puntosIntermediosDesvio} puntos dibujados</span>
+                        <button
+                          className="rutas-button rutas-button--secondary"
+                          type="button"
+                          onClick={() => {
+                            const restantes = paradaFinDesvio
+                              ? puntosEdicionDesvio.slice(0, -2)
+                              : puntosEdicionDesvio.slice(0, -1);
+                            const puntosRestantes = paradaFinDesvio
+                              ? [...restantes, puntosEdicionDesvio[puntosEdicionDesvio.length - 1]]
+                              : restantes;
+                            setValoresDesvio(actual => ({
+                              ...actual,
+                              geometria_nueva: puntosRestantes.length > 1
+                                ? puntosALinea(puntosRestantes)
+                                : null,
+                            }));
+                          }}
+                          disabled={guardandoDesvio || puntosIntermediosDesvio === 0}
+                        >
+                          Deshacer
+                        </button>
+                        <button
+                          className="rutas-button rutas-button--secondary"
+                          type="button"
+                          onClick={() => {
+                            setFinDesvioId('');
+                            setValoresDesvio(actual => ({
+                              ...actual,
+                              geometria_nueva: null,
+                            }));
+                          }}
+                          disabled={guardandoDesvio || puntosIntermediosDesvio === 0 && !paradaFinDesvio}
+                        >
+                          Limpiar
+                        </button>
+                      </div>
+                    </div>
+                    <div className="rutas-geometry-editor__map">
+                      <MapaRuta
+                        geometria={valoresDesvio.geometria_nueva}
+                        geometriaBase={geometriaParadasRuta ?? undefined}
+                        trazarBasePorCalles
+                        paradas={paradasDesvio}
+                        paradaInicioSeleccionada={inicioDesvioId}
+                        paradaFinSeleccionada={finDesvioId}
+                        onSeleccionarParada={seleccionarParadaDesvio}
+                        colorLinea="#C4103F"
+                        altura={340}
+                        trazarPorCalles
+                        extremosFijos={paradaInicioDesvio
+                          ? [
+                            [Number(paradaInicioDesvio.latitud), Number(paradaInicioDesvio.longitud)],
+                            ...(paradaFinDesvio
+                              ? [[Number(paradaFinDesvio.latitud), Number(paradaFinDesvio.longitud)]]
+                              : []),
+                          ]
+                          : null}
+                        onCambiarGeometria={paradaInicioDesvio
+                          ? (geometria) => {
+                            setValoresDesvio(actual => ({ ...actual, geometria_nueva: geometria }));
+                            setErrorDesvio('');
+                          }
+                          : null}
+                        etiquetaMapa="Mapa para dibujar el desvío temporal"
+                      />
+                      {!paradaInicioDesvio && (
+                        <div className="rutas-geometry-editor__hint">
+                          Haz clic en una parada de color para elegir el inicio.
+                        </div>
+                      )}
+                      {paradaInicioDesvio && !paradaFinDesvio && (
+                        <div className="rutas-geometry-editor__hint">
+                          Dibuja el recorrido con clics en el mapa y termina tocando una parada de color.
+                        </div>
+                      )}
+                      {paradaInicioDesvio && paradaFinDesvio && puntosIntermediosDesvio === 0 && (
+                        <div className="rutas-geometry-editor__hint">Agrega al menos un punto al recorrido.</div>
+                      )}
+                    </div>
+                    <p id="desvio-geometry-help" className="rutas-admin__form-help">
+                      Haz clic en la parada de inicio, dibuja el recorrido y haz clic en la parada donde termina. El periodo no puede traslaparse con otro desvío de esta ruta.
+                    </p>
+                  </div>
                   <div className="rutas-admin__actions">
                     <button className="rutas-button rutas-button--primary" type="submit"
-                      disabled={guardandoDesvio}>
+                      disabled={guardandoDesvio || paradasDesvio.length < 2
+                        || !paradaInicioDesvio || !paradaFinDesvio || puntosIntermediosDesvio < 1}>
                       {guardandoDesvio ? 'Guardando…' : 'Guardar desvío'}
                     </button>
                   </div>
@@ -596,18 +913,30 @@ export default function Rutas() {
               </button>
             </div>
 
-            {paradasRuta.length > 0 && (
+            {tieneMapa && (
               <div className="rutas-admin__card" style={{ padding: 0, overflow: 'hidden' }}>
                 <div style={{ padding:'14px 16px 10px', borderBottom:'1px solid var(--route-card-border)' }}>
                   <strong style={{ fontSize:'0.9rem' }}>Trayecto de la ruta</strong>
                   <p style={{ margin:'3px 0 0', fontSize:'0.75rem', color:'var(--route-navy-soft,#5B6B82)' }}>
-                    {paradasRuta.filter(p => p.latitud != null).length} paradas con coordenadas
+                    {vistaMapa.tieneDesvio
+                      ? 'Tramo alternativo en rojo entre paradas; trayecto normal punteado'
+                      : paradasRuta.length > 0
+                        ? `${paradasRuta.filter(p => p.latitud != null).length} paradas con coordenadas`
+                        : 'Trayecto guardado en el mapa'}
                   </p>
                 </div>
                 <MapaRuta
-                  paradas={paradasRuta}
-                  colorLinea={ruta.color_hex ?? '#1F4E8C'}
+                  paradas={paradasConCoordsRuta}
+                  geometria={geometriaMapa}
+                  geometriaBase={vistaMapa.tieneDesvio ? (vistaMapa.geometriaBase ?? undefined) : undefined}
+                  colorLinea={colorMapa}
                   altura={340}
+                  trazarPorCalles={vistaMapa.tieneDesvio}
+                  trazarBasePorCalles={vistaMapa.tieneDesvio && paradasConCoordsRuta.length >= 2}
+                  mostrarLeyenda={vistaMapa.tieneDesvio}
+                  etiquetaMapa={vistaMapa.tieneDesvio
+                    ? 'Mapa del desvío vigente de la ruta'
+                    : 'Mapa del trayecto de la ruta'}
                 />
               </div>
             )}
