@@ -23,7 +23,7 @@ const TITULOS = {
   '/admin/rutas':   { titulo: 'Gestión de Rutas',   sub: 'Captura y edición de rutas, paradas y unidades del transporte público de Torreón' },
   '/admin/paradas': { titulo: 'Gestión de Paradas', sub: 'Captura y edición de paradas y su asignación a rutas' },
   '/admin/alertas': { titulo: 'Alertas priorizadas', sub: 'Revisión de incidentes agrupados en tus rutas asignadas' },
-  '/admin/camiones': { titulo: 'Gestión de Camión', sub: 'Vista previa del camión y configuración de color por ruta' },
+  '/admin/camiones': { titulo: 'Gestión de Camión', sub: 'Vista previa y configuración del camión por ruta' },
 };
 
 export default function AdminLayout() {

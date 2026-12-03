@@ -47,6 +47,10 @@ export default function Detalle() {
   }, [rutaId]);
 
   const ruta = useMemo(() => rutas.find(r => r.id === rutaId) ?? null, [rutas, rutaId]);
+const textosCamion = [
+    { etiqueta: 'Frente · letrero 1', texto: ruta?.texto_frente_1 },
+    { etiqueta: 'Frente · letrero 2', texto: ruta?.texto_frente_2 },
+  ].filter(item => item.texto?.trim());
   const paradasConCoords = paradas.filter((p) => (
     Number.isFinite(Number(p.latitud)) && Number.isFinite(Number(p.longitud))
   ));
@@ -163,9 +167,21 @@ export default function Detalle() {
                   <span className="dt-unidad__etiqueta">{etiquetaUnidad}</span>
                   <BusViewer
                     routeColor={color}
-                    targetMeshName="franja_ruta"
+                    targetMeshName="blinn5.001"
+                    texto_frente_1={ruta.texto_frente_1 ?? ''}
+                    texto_frente_2={ruta.texto_frente_2 ?? ''}
                   />
                 </div>
+                {textosCamion.length > 0 && (
+                  <dl className="dt-rotulos" aria-label="Textos configurados del camión">
+                    {textosCamion.map(({ etiqueta, texto }) => (
+                      <div className="dt-rotulos__item" key={etiqueta}>
+                        <dt>{etiqueta}</dt>
+                        <dd>{texto}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
               </section>
             </div>
 

@@ -7,19 +7,29 @@ const COLOR_PREDETERMINADO = '#BF0F3E';
 const COLORES = [
   { nombre: 'Carmesí', valor: '#BF0F3E' },
   { nombre: 'Azul oscuro', valor: '#1F4E8C' },
-  { nombre: 'Azul', valor: '#5FA0D9' },
   { nombre: 'Amarillo', valor: '#F6E94B' },
   { nombre: 'Verde', valor: '#2E7D32' },
-  { nombre: 'Blanco', valor: '#FFFFFF' },
 ];
+const CAMPOS_TEXTOS = [
+  { campo: 'texto_frente_1', etiqueta: 'Frente · letrero 1' },
+  { campo: 'texto_frente_2', etiqueta: 'Frente · letrero 2' },
+  { campo: 'texto_lado_izq', etiqueta: 'Lado izquierdo' },
+  { campo: 'texto_lado_der', etiqueta: 'Lado derecho' },
+];
+
 function colorValido(color) {
   return /^#[\da-fA-F]{6}$/.test(color ?? '');
+}
+
+function textosDeRuta(ruta) {
+  return Object.fromEntries(CAMPOS_TEXTOS.map(({ campo }) => [campo, ruta?.[campo] ?? '']));
 }
 
 export default function Camion() {
   const [rutas, setRutas] = useState([]);
   const [rutaId, setRutaId] = useState('');
   const [color, setColor] = useState(COLOR_PREDETERMINADO);
+  const [textosCamion, setTextosCamion] = useState(() => textosDeRuta(null));
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState('');
@@ -33,6 +43,7 @@ export default function Camion() {
         if (lista[0]) {
           setRutaId(lista[0].id);
           setColor(colorValido(lista[0].color_hex) ? lista[0].color_hex : COLOR_PREDETERMINADO);
+          setTextosCamion(textosDeRuta(lista[0]));
         }
       })
       .catch(err => {
@@ -52,12 +63,19 @@ export default function Camion() {
     const ruta = rutas.find(item => item.id === id);
     setRutaId(id);
     setColor(colorValido(ruta?.color_hex) ? ruta.color_hex : COLOR_PREDETERMINADO);
+    setTextosCamion(textosDeRuta(ruta));
     setError('');
     setConfirmacion('');
   }
 
   function cambiarColor(valor) {
     setColor(valor);
+    setError('');
+    setConfirmacion('');
+  }
+
+  function cambiarTexto(campo, valor) {
+    setTextosCamion(prev => ({ ...prev, [campo]: valor }));
     setError('');
     setConfirmacion('');
   }
@@ -70,11 +88,14 @@ export default function Camion() {
     setError('');
     setConfirmacion('');
     try {
-      const actualizada = await apiRutas.actualizar(rutaSeleccionada.id, { color_hex: color });
+      const actualizada = await apiRutas.actualizar(rutaSeleccionada.id, {
+        color_hex: color,
+        ...textosCamion,
+      });
       setRutas(prev => prev.map(ruta => ruta.id === actualizada.id ? actualizada : ruta));
-      setConfirmacion(`Color guardado para ${actualizada.nombre}.`);
+      setConfirmacion(`Configuración guardada para ${actualizada.nombre}.`);
     } catch (err) {
-      setError(err.message || 'No se pudo guardar el color de la ruta.');
+      setError(err.message || 'No se pudo guardar la configuración de la ruta.');
     } finally {
       setGuardando(false);
     }
@@ -93,7 +114,14 @@ export default function Camion() {
             </div>
           </div>
           <div className="camion-admin__visor">
-            <BusViewer routeColor={color} targetMeshName="blinn5.001" />
+            <BusViewer
+              routeColor={color}
+              targetMeshName="blinn5.001"
+              texto_frente_1={textosCamion.texto_frente_1}
+              texto_frente_2={textosCamion.texto_frente_2}
+              texto_lado_izq={textosCamion.texto_lado_izq}
+              texto_lado_der={textosCamion.texto_lado_der}
+            />
           </div>
         </section>
 
@@ -101,7 +129,7 @@ export default function Camion() {
           <div className="admin-panel-header">
             <div>
               <h2 className="admin-panel-titulo" id="camion-config-titulo">Configuración por ruta</h2>
-              <p className="panel-sub">El color se guarda en la configuración de la ruta seleccionada.</p>
+              <p className="panel-sub">El color y los textos se guardan en la ruta seleccionada.</p>
             </div>
           </div>
 
@@ -157,6 +185,24 @@ export default function Camion() {
                 <output htmlFor="camion-color-personalizado">{color.toUpperCase()}</output>
               </div>
             </div>
+
+            <fieldset className="camion-admin__rotulos" disabled={guardando || !rutaSeleccionada}>
+              <legend className="admin-label">Textos del camión</legend>
+              {CAMPOS_TEXTOS.map(({ campo, etiqueta }) => (
+                <div className="admin-form-group" key={campo}>
+                  <label className="admin-label" htmlFor={`camion-${campo}`}>{etiqueta}</label>
+                  <input
+                    className="admin-input"
+                    id={`camion-${campo}`}
+                    type="text"
+                    maxLength={200}
+                    value={textosCamion[campo]}
+                    onChange={e => cambiarTexto(campo, e.target.value)}
+                    disabled={guardando || !rutaSeleccionada}
+                  />
+                </div>
+              ))}
+            </fieldset>
 
             {confirmacion && <p className="camion-admin__success" role="status">{confirmacion}</p>}
             <button
