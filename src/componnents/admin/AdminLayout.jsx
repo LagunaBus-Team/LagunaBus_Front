@@ -86,7 +86,7 @@ export default function AdminLayout() {
           <div className="sidebar-avatar">{iniciales}</div>
           <div className="sidebar-usuario-info">
             <div className="sidebar-usuario-nombre">{usuario?.nombre ?? usuario?.correo}</div>
-            <div className="sidebar-usuario-rol">Coordinador de Tránsito</div>
+            <div className="sidebar-usuario-rol">Administrador de rutas</div>
           </div>
           <button className="btn-logout" onClick={handleLogout} aria-label="Cerrar sesión">
             <IconoSalir />
