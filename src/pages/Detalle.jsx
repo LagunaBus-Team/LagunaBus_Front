@@ -54,6 +54,8 @@ export default function Detalle() {
   const textosCamion = [
     { etiqueta: 'Frente · letrero 1', texto: ruta?.texto_frente_1 },
     { etiqueta: 'Frente · letrero 2', texto: ruta?.texto_frente_2 },
+    { etiqueta: 'Lado izquierdo',     texto: ruta?.texto_lado_izq },
+    { etiqueta: 'Lado derecho',       texto: ruta?.texto_lado_der },
   ].filter(item => item.texto?.trim());
   const favorita = favoritas.includes(String(rutaId));
 
@@ -199,6 +201,8 @@ export default function Detalle() {
                     targetMeshName="blinn5.001"
                     texto_frente_1={ruta.texto_frente_1 ?? ''}
                     texto_frente_2={ruta.texto_frente_2 ?? ''}
+                    texto_lado_izq={ruta.texto_lado_izq ?? ''}
+                    texto_lado_der={ruta.texto_lado_der ?? ''}
                   />
                 </div>
                 {textosCamion.length > 0 && (
