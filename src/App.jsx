@@ -17,6 +17,7 @@ import Camion from './pages/admin/Camion.jsx';
 import Reportar from './pages/Reportar.jsx';
 import UsuariosSuperAdmin from './pages/superadmin/UsuariosSuperAdmin.jsx';
 import SuperAdminLayout from './componnents/superadmin/SuperAdminLayout.jsx';
+import Favoritas from './pages/Favoritas.jsx';
 
 function NotFoundPage() {
   return (
@@ -39,6 +40,7 @@ export default function App() {
         <Route element={<RutaProtegida><UsuarioLayout /></RutaProtegida>}>
           <Route path="/inicio"  element={<Inicio />} />
           <Route path="/detalle" element={<Detalle />} />
+          <Route path="/favoritas" element={<Favoritas />} />
           <Route path="/reportar" element={<Reportar />} />
           <Route path="/perfil"  element={<Perfil />} />
         </Route>

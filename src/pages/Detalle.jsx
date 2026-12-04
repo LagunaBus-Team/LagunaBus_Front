@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth';
 import AvisoDesvio from '../components/AvisoDesvio.jsx';
 import { apiRutas } from '../services/apiRutas';
 import { apiRouteStops } from '../services/apiRouteStops';
 import MapaRuta from '../components/MapaRuta.jsx';
 import { obtenerGeometriaVigente } from '../utils/desvios.js';
+import { alternarRutaFavorita, obtenerRutasFavoritas } from '../utils/favoritas.js';
 import BusViewer from '../components/BusViewer.jsx';
 import '../styles/detalle.css';
 
@@ -16,6 +18,7 @@ const IcoTelefono = () => <svg width="22" height="22" strokeWidth="2" {...S}><pa
 const IcoBus      = () => <svg width="18" height="18" strokeWidth="2.2" {...S}><rect x="4" y="3" width="16" height="14" rx="2"/><line x1="4" y1="11" x2="20" y2="11"/><circle cx="8" cy="20" r="1"/><circle cx="16" cy="20" r="1"/></svg>;
 
 export default function Detalle() {
+  const { usuario } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const rutaIdParam = searchParams.get('ruta') ?? '';
@@ -25,7 +28,8 @@ export default function Detalle() {
   const [paradas,   setParadas]   = useState([]);
   const [cargando,  setCargando]  = useState(true);
   const [cargandoP, setCargandoP] = useState(false);
-  const [favorita,  setFavorita]  = useState(false);
+  const [favoritas, setFavoritas] = useState(() => obtenerRutasFavoritas(usuario));
+  const [avisoFavorita, setAvisoFavorita] = useState('');
 
   useEffect(() => {
     apiRutas.listar({ activo: true })
@@ -47,10 +51,32 @@ export default function Detalle() {
   }, [rutaId]);
 
   const ruta = useMemo(() => rutas.find(r => r.id === rutaId) ?? null, [rutas, rutaId]);
-const textosCamion = [
+  const textosCamion = [
     { etiqueta: 'Frente · letrero 1', texto: ruta?.texto_frente_1 },
     { etiqueta: 'Frente · letrero 2', texto: ruta?.texto_frente_2 },
   ].filter(item => item.texto?.trim());
+  const favorita = favoritas.includes(String(rutaId));
+
+  useEffect(() => {
+    setFavoritas(obtenerRutasFavoritas(usuario));
+  }, [usuario]);
+
+  useEffect(() => {
+    const sincronizar = () => setFavoritas(obtenerRutasFavoritas(usuario));
+    window.addEventListener('storage', sincronizar);
+    return () => window.removeEventListener('storage', sincronizar);
+  }, [usuario]);
+
+  useEffect(() => {
+    if (!avisoFavorita) return undefined;
+    const temporizador = window.setTimeout(() => setAvisoFavorita(''), 2600);
+    return () => window.clearTimeout(temporizador);
+  }, [avisoFavorita]);
+
+  const cambiarFavorita = () => {
+    setFavoritas(alternarRutaFavorita(usuario, rutaId));
+    setAvisoFavorita(favorita ? 'Ruta quitada de favoritos.' : '¡Ruta agregada a favoritos!');
+  };
   const paradasConCoords = paradas.filter((p) => (
     Number.isFinite(Number(p.latitud)) && Number.isFinite(Number(p.longitud))
   ));
@@ -88,13 +114,16 @@ const textosCamion = [
             : ruta.descripcion && <p className="dt-header__sub">{ruta.descripcion}</p>)}
         </div>
 
-        <button type="button"
-          className={`dt-header__btn dt-header__btn--fav${favorita ? ' is-activa' : ''}`}
-          onClick={() => setFavorita(f => !f)}
-          aria-pressed={favorita}
-          aria-label={favorita ? 'Quitar de favoritas' : 'Agregar a favoritas'}>
-          <IcoEstrella llena={favorita} />
-        </button>
+        <div className="dt-fav-control">
+          <button type="button"
+            className={`dt-header__btn dt-header__btn--fav${favorita ? ' is-activa' : ''}`}
+            onClick={cambiarFavorita}
+            aria-pressed={favorita}
+            aria-label={favorita ? 'Quitar de favoritas' : 'Agregar a favoritas'}>
+            <IcoEstrella llena={favorita} />
+          </button>
+          {avisoFavorita && <span className="dt-fav-aviso" role="status" aria-live="polite">{avisoFavorita}</span>}
+        </div>
       </header>
 
       <div className="dt-selector">
