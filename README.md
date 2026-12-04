@@ -18,6 +18,8 @@ La consulta y gestión de rutas usa `VITE_API_URL` como origen del backend (por 
 
 Para desarrollo local, copia `.env.example` a `.env.local` y ajusta las URLs si el backend escucha en otro origen.
 
+Para desplegar esta SPA en Vercel, `vercel.json` reescribe las rutas del cliente a `index.html`, de modo que React Router funcione al abrir o recargar rutas directamente.
+
 ## Consulta y gestión de rutas (CM-28)
 
 - `/rutas`: catálogo público conectado a `GET /api/v1/rutas?activo=true` y `GET /api/v1/rutas/:id`; solo solicita rutas activas.
