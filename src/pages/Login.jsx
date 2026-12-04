@@ -48,7 +48,11 @@ function Login() {
     try {
       const usuarioAutenticado = await login(formData);
       if (usuarioAutenticado.rol === 'admin') {
-        navigate('/admin');
+        navigate(
+          usuarioAutenticado.roles?.includes('application_admin')
+            ? '/superadmin'
+            : '/admin',
+        );
       } else {
         navigate('/inicio');
       }

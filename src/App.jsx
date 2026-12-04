@@ -15,6 +15,8 @@ import RutasAdmin from './pages/admin/Rutas';
 import Alertas from './pages/admin/Alertas.jsx';
 import Camion from './pages/admin/Camion.jsx';
 import Reportar from './pages/Reportar.jsx';
+import UsuariosSuperAdmin from './pages/superadmin/UsuariosSuperAdmin.jsx';
+import SuperAdminLayout from './componnents/superadmin/SuperAdminLayout.jsx';
 
 function NotFoundPage() {
   return (
@@ -41,12 +43,30 @@ export default function App() {
           <Route path="/perfil"  element={<Perfil />} />
         </Route>
 
-        <Route path="/admin" element={<RutaProtegida requiereRol={['admin']}><AdminLayout /></RutaProtegida>}>
+        <Route
+          path="/admin"
+          element={(
+            <RutaProtegida requiereRol="route_admin" excluirRol="application_admin">
+              <AdminLayout />
+            </RutaProtegida>
+          )}
+        >
           <Route index           element={<Dashboard />} />
           <Route path="rutas"    element={<RutasAdmin />} />
           <Route path="paradas"  element={<Paradas />} />
           <Route path="alertas"  element={<Alertas />} />
           <Route path="camiones" element={<Camion />} />
+        </Route>
+
+        <Route
+          path="/superadmin"
+          element={(
+            <RutaProtegida requiereRol="application_admin">
+              <SuperAdminLayout />
+            </RutaProtegida>
+          )}
+        >
+          <Route index element={<UsuariosSuperAdmin />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />
