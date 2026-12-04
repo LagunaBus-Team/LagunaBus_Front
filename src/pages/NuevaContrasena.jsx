@@ -26,7 +26,7 @@ function IconoOjo({ visible }) {
 export default function NuevaContrasena() {
   const navigate = useNavigate();
   const [accessToken, setAccessToken] = useState('');
-  const [tokenValido, setTokenValido] = useState(null); // null = loading
+  const [tokenValido, setTokenValido] = useState(null); 
 
   const [nuevaContrasena, setNuevaContrasena] = useState('');
   const [confirmar, setConfirmar] = useState('');

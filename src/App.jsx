@@ -16,6 +16,7 @@ import Paradas from './pages/admin/Paradas';
 import RutasAdmin from './pages/admin/Rutas';
 import Alertas from './pages/admin/Alertas.jsx';
 import Camion from './pages/admin/Camion.jsx';
+import Resenas from './pages/admin/Resenas.jsx';
 import Reportar from './pages/Reportar.jsx';
 import UsuariosSuperAdmin from './pages/superadmin/UsuariosSuperAdmin.jsx';
 import SuperAdminLayout from './componnents/superadmin/SuperAdminLayout.jsx';
@@ -61,6 +62,7 @@ export default function App() {
           <Route path="rutas"    element={<RutasAdmin />} />
           <Route path="paradas"  element={<Paradas />} />
           <Route path="alertas"  element={<Alertas />} />
+          <Route path="resenas"  element={<Resenas />} />
           <Route path="camiones" element={<Camion />} />
           <Route path="perfil"   element={<Perfil />} />
         </Route>
