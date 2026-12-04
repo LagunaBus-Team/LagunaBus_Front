@@ -54,6 +54,13 @@ La disponibilidad local de estas pantallas depende de usar la rama CM-29 y ejecu
 - El dashboard resume las alertas activas. La API valida en servidor el rol `route_admin` y la asignación de ruta; el Front no publica avisos a pasajeros.
 - La generación se basa en cuatro reportantes distintos dentro de una ventana configurable de 60 minutos. La llamada de CM-36 al guardar reportes todavía es necesaria para activar el cálculo automáticamente.
 
+## Gestión SuperAdmin (CM-49)
+
+- `/superadmin` es una pantalla independiente del panel de rutas, protegida por el rol exacto `application_admin`; inicia sesión sin cargar la navegación administrativa de rutas.
+- Permite buscar/filtrar cuentas, registrar usuarios y administradores de rutas, editar nombre/usuario, activar/desactivar y eliminar cuentas con confirmación.
+- `/admin` requiere `route_admin` exacto y excluye explícitamente a `application_admin`, incluso si una cuenta tuviera ambos roles. El API aplica su propia autorización. El Front no permite asignar ni editar el rol `application_admin`.
+- El primer SuperAdmin y las cuentas adicionales se aprovisionan con `npm run bootstrap:superadmin` desde Back; después inician sesión para acceder a `/superadmin`. Las contraseñas se solicitan en la terminal, no en esta pantalla.
+
 ## Reportes ciudadanos (CM-36)
 
 - `/reportar` está disponible dentro de la sesión de usuario.
