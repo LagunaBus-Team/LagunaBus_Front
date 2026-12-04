@@ -50,6 +50,12 @@ export function AuthProvider({ children }) {
     setCargando(true);
     try {
       const data = await apiAuth.login({ correo, contrasena });
+
+      // MFA challenge — don't set user/token yet
+      if (data?.requiereMfa) {
+        return data;
+      }
+
       localStorage.setItem(TOKEN_KEY, data.token);
       setUsuario(data.usuario);
       void guardarCredenciales({ correo, contrasena, nombre: data.usuario.nombre });
@@ -81,9 +87,14 @@ export function AuthProvider({ children }) {
     if (token) apiAuth.logout(token).catch(() => {});
   };
 
+  const loginConMfa = (usuarioData, token) => {
+    localStorage.setItem(TOKEN_KEY, token);
+    setUsuario(usuarioData);
+  };
+
   return (
     <AuthContext.Provider value={{
-      usuario, cargando, login, registro, logout,
+      usuario, cargando, login, registro, logout, loginConMfa,
       estaAutenticado: !!usuario,
       setUsuario,
     }}>

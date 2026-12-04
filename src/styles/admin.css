@@ -145,6 +145,20 @@
 }
 .sidebar-usuario-rol { font-size: 0.72rem; color: rgba(255, 255, 255, 0.75); }
 
+.sidebar-footer-usuario {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  text-decoration: none;
+  border-radius: 8px;
+  padding: 4px;
+  margin: -4px;
+  transition: background 0.15s;
+}
+.sidebar-footer-usuario:hover { background: rgba(255, 255, 255, 0.1); }
+
 .btn-logout {
   background: none;
   border: none;

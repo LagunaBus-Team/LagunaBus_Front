@@ -57,4 +57,38 @@ export const apiAuth = {
     if (/^(https?:|blob:|data:)/i.test(ruta)) return ruta;
     return new URL(ruta, API_ORIGEN).href;
   },
+
+  // Password reset
+  solicitarReset: (correo) =>
+    request('/auth/reset/solicitar', { method: 'POST', body: JSON.stringify({ correo }) }),
+
+  confirmarReset: (nuevaContrasena, accessToken) =>
+    request('/auth/reset/confirmar', { method: 'POST', body: JSON.stringify({ nuevaContrasena, accessToken }) }),
+
+  // MFA
+  mfaFactores: () =>
+    request('/auth/mfa/factores', { headers: { Authorization: `Bearer ${localStorage.getItem('lb_token')}` } }),
+
+  mfaIniciar: () =>
+    request('/auth/mfa/iniciar', { method: 'POST', headers: { Authorization: `Bearer ${localStorage.getItem('lb_token')}` } }),
+
+  mfaVerificarEnrolamiento: (factorId, codigo) =>
+    request('/auth/mfa/verificar-enrolamiento', {
+      method: 'POST',
+      body: JSON.stringify({ factorId, codigo }),
+      headers: { Authorization: `Bearer ${localStorage.getItem('lb_token')}` },
+    }),
+
+  mfaDesactivar: (factorId) =>
+    request('/auth/mfa/desactivar', {
+      method: 'DELETE',
+      body: JSON.stringify({ factorId }),
+      headers: { Authorization: `Bearer ${localStorage.getItem('lb_token')}` },
+    }),
+
+  mfaVerificarLogin: (accessToken, factorId, codigo) =>
+    request('/auth/mfa/verificar-login', {
+      method: 'POST',
+      body: JSON.stringify({ accessToken, factorId, codigo }),
+    }),
 };
