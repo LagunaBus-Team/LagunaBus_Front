@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import logoLetras from '../../assets/images/logo.svg';
 import '../../styles/admin.css';
@@ -24,6 +24,7 @@ const TITULOS = {
   '/admin/paradas': { titulo: 'Gestión de Paradas', sub: 'Captura y edición de paradas y su asignación a rutas' },
   '/admin/alertas': { titulo: 'Alertas priorizadas', sub: 'Revisión de incidentes agrupados en tus rutas asignadas' },
   '/admin/camiones': { titulo: 'Gestión de Camión', sub: 'Vista previa y configuración del camión por ruta' },
+  '/admin/perfil': { titulo: 'Mi perfil', sub: 'Administra tu foto, datos y seguridad de tu cuenta' },
 };
 
 export default function AdminLayout() {
@@ -83,11 +84,13 @@ export default function AdminLayout() {
         </nav>
 
         <div className="sidebar-footer">
-          <div className="sidebar-avatar">{iniciales}</div>
-          <div className="sidebar-usuario-info">
-            <div className="sidebar-usuario-nombre">{usuario?.nombre ?? usuario?.correo}</div>
-            <div className="sidebar-usuario-rol">Administrador de rutas</div>
-          </div>
+          <Link to="/admin/perfil" className="sidebar-footer-usuario" title="Ver mi perfil">
+            <div className="sidebar-avatar">{iniciales}</div>
+            <div className="sidebar-usuario-info">
+              <div className="sidebar-usuario-nombre">{usuario?.nombre ?? usuario?.correo}</div>
+              <div className="sidebar-usuario-rol">Administrador de rutas</div>
+            </div>
+          </Link>
           <button className="btn-logout" onClick={handleLogout} aria-label="Cerrar sesión">
             <IconoSalir />
           </button>

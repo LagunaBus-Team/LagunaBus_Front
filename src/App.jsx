@@ -4,6 +4,8 @@ import RutaProtegida from './componnents/common/RutaProtegida';
 import Login from './pages/Login';
 import Registro from './pages/Registro';
 import Rutas from './pages/Rutas';
+import OlvideContrasena from './pages/OlvideContrasena';
+import NuevaContrasena from './pages/NuevaContrasena';
 import UsuarioLayout from './componnents/usuario/UsuarioLayout';
 import Inicio from './pages/Inicio';
 import Detalle from './pages/Detalle';
@@ -36,6 +38,8 @@ export default function App() {
         <Route path="/login"    element={<Login />} />
         <Route path="/registro" element={<Registro />} />
         <Route path="/rutas"    element={<Rutas />} />
+        <Route path="/olvide-contrasena" element={<OlvideContrasena />} />
+        <Route path="/nueva-contrasena"  element={<NuevaContrasena />} />
 
         <Route element={<RutaProtegida><UsuarioLayout /></RutaProtegida>}>
           <Route path="/inicio"  element={<Inicio />} />
@@ -58,6 +62,7 @@ export default function App() {
           <Route path="paradas"  element={<Paradas />} />
           <Route path="alertas"  element={<Alertas />} />
           <Route path="camiones" element={<Camion />} />
+          <Route path="perfil"   element={<Perfil />} />
         </Route>
 
         <Route
