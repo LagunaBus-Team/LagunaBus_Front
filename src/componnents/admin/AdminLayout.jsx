@@ -23,6 +23,7 @@ const TITULOS = {
   '/admin/rutas':   { titulo: 'Gestión de Rutas',   sub: 'Captura y edición de rutas, paradas y unidades del transporte público de Torreón' },
   '/admin/paradas': { titulo: 'Gestión de Paradas', sub: 'Captura y edición de paradas y su asignación a rutas' },
   '/admin/alertas': { titulo: 'Alertas priorizadas', sub: 'Revisión de incidentes agrupados en tus rutas asignadas' },
+  '/admin/resenas': { titulo: 'Reseñas de Usuarios', sub: 'Opiniones y calificaciones de los usuarios sobre las rutas' },
   '/admin/camiones': { titulo: 'Gestión de Camión', sub: 'Vista previa y configuración del camión por ruta' },
   '/admin/perfil': { titulo: 'Mi perfil', sub: 'Administra tu foto, datos y seguridad de tu cuenta' },
 };
@@ -75,9 +76,9 @@ export default function AdminLayout() {
           <NavLink to="/admin/alertas" className={clase}>
             <IconoAlerta /> <span className="sidebar-link-texto">Alertas Priorizadas</span>
           </NavLink>
-          <span className="sidebar-link deshabilitado">
+          <NavLink to="/admin/resenas" className={clase}>
             <IconoResena /> <span className="sidebar-link-texto">Reseñas de Usuarios</span>
-          </span>
+          </NavLink>
           <NavLink to="/admin/camiones" className={clase}>
             <IconoCamion /> <span className="sidebar-link-texto">Gestión de Camión</span>
           </NavLink>
