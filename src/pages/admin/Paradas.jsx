@@ -414,7 +414,7 @@ export default function Paradas() {
                     <input className="search-input" type="search" placeholder="Buscar por nombre…"
                       value={busqueda} onChange={e => setBusqueda(e.target.value)} aria-label="Buscar parada" />
                   </div>
-                  <select className="admin-select" style={{ height: 38, minWidth: 180 }}
+                  <select className="admin-select toolbar-select toolbar-select--ruta"
                     value={rutaFiltro}
                     onChange={e => setRutaFiltro(e.target.value)}>
                     <option value="">Todas las rutas</option>
@@ -424,7 +424,7 @@ export default function Paradas() {
                       </option>
                     ))}
                   </select>
-                  <select className="admin-select" style={{ height: 38, minWidth: 130 }}
+                  <select className="admin-select toolbar-select toolbar-select--estado"
                     value={filtroActivo} onChange={e => setFiltroActivo(e.target.value)}>
                     <option value="">Todas</option>
                     <option value="true">Activas</option>
@@ -444,7 +444,7 @@ export default function Paradas() {
                 </div>
               ) : (
                 <div className="admin-table-wrapper">
-                  <table className="admin-table">
+                  <table className="admin-table admin-table--responsiva">
                     <thead>
                       <tr>
                         <th>Nombre</th>
@@ -458,16 +458,16 @@ export default function Paradas() {
                     <tbody>
                       {paradas.map(p => (
                         <tr key={p.id}>
-                          <td style={{ fontWeight: 600 }}>{p.nombre}</td>
-                          <td style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.8rem', color: 'var(--a-gris)' }}>
+                          <td data-label="Nombre" style={{ fontWeight: 600 }}>{p.nombre}</td>
+                          <td data-label="Coordenadas" style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.8rem', color: 'var(--a-gris)' }}>
                             {p.latitud != null
                               ? `${Number(p.latitud).toFixed(5)}, ${Number(p.longitud).toFixed(5)}`
                               : <span style={{ opacity: 0.4 }}>Sin coordenadas</span>}
                           </td>
-                          <td>{badgeEstado(p.activo)}</td>
-                          <td>{badgeDato(p.estado_dato)}</td>
-                          <td style={{ fontSize: '0.82rem', color: 'var(--a-gris)' }}>{p.fuente_dato || '—'}</td>
-                          <td>
+                          <td data-label="Estado">{badgeEstado(p.activo)}</td>
+                          <td data-label="Dato">{badgeDato(p.estado_dato)}</td>
+                          <td data-label="Fuente" style={{ fontSize: '0.82rem', color: 'var(--a-gris)' }}>{p.fuente_dato || '—'}</td>
+                          <td data-label="Acciones">
                             <div className="table-actions">
                               <button className="btn-icon" title="Editar" onClick={() => setModal(p)}><IcoEditar /></button>
                               <button className="btn-icon" title={p.activo ? 'Desactivar' : 'Activar'} onClick={() => handleToggle(p)}><IcoToggle /></button>
