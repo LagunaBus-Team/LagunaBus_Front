@@ -1,0 +1,17 @@
+/* Estilos de la página admin de Reseñas de Usuarios.
+   Reutiliza las clases base de admin.css (admin-content, admin-panel,
+   admin-table, tabla-vacia) y de alertas.css (resumen, acciones). */
+
+.resenas-toolbar { display: flex; align-items: center; gap: 14px; }
+
+.resenas-filtro { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; font-weight: 600; color: #5B6B82; }
+
+.resenas-estrellas { color: #e8a800; display: inline-flex; gap: 2px; }
+
+.resenas-tabla { min-width: 860px; }
+
+.resenas-tabla .resenas-comentario { max-width: 380px; white-space: pre-line; }
+
+@media (max-width: 720px) {
+  .resenas-toolbar { flex-direction: column; align-items: stretch; width: 100%; }
+}

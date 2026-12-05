@@ -1,0 +1,104 @@
+.superadmin-user-management { min-width: 0; }
+.superadmin-main { min-height: 100vh; }
+.superadmin-topbar { justify-content: space-between; }
+.superadmin-brand,
+.superadmin-session { display: flex; align-items: center; gap: 14px; }
+.superadmin-brand img { width: 42px; height: 42px; object-fit: contain; }
+.superadmin-brand > div,
+.superadmin-session > div { display: flex; flex-direction: column; gap: 3px; }
+.superadmin-brand__eyebrow,
+.superadmin-session span { color: rgba(255, 255, 255, 0.82); font-size: 0.75rem; }
+.superadmin-brand strong,
+.superadmin-session strong { color: #fff; font-size: 0.9rem; }
+.superadmin-header { align-items: flex-end; }
+
+.superadmin-resumen {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.superadmin-resumen > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  border: 1.5px solid var(--a-borde);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.superadmin-resumen span { color: var(--a-gris); font-size: 0.85rem; }
+.superadmin-resumen strong { color: var(--a-tinta); font-size: 1.35rem; }
+
+.superadmin-toolbar { align-items: flex-end; }
+.superadmin-filtros { display: flex; align-items: flex-end; gap: 10px; }
+.superadmin-filtros .admin-input { min-width: 230px; }
+.superadmin-filtros .admin-select { min-width: 145px; }
+.superadmin-table { min-width: 820px; }
+.superadmin-table td:first-child strong,
+.superadmin-identidad { display: block; }
+.superadmin-identidad { color: var(--a-gris); font-size: 0.8rem; margin-top: 3px; }
+
+.superadmin-badge,
+.superadmin-estado {
+  display: inline-flex;
+  align-items: center;
+  margin: 2px 4px 2px 0;
+  padding: 5px 9px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.superadmin-badge { background: var(--a-azul-claro); color: var(--a-azul-oscuro); }
+.superadmin-badge--root { background: #f1e8ff; color: #5b21b6; }
+.superadmin-estado--active { background: #e8f5e9; color: #2e7d32; }
+.superadmin-estado--deactivated { background: #edf0f3; color: #475569; }
+
+.superadmin-acciones { display: flex; flex-wrap: wrap; gap: 6px; min-width: 225px; }
+.superadmin-accion {
+  min-height: 32px;
+  padding: 5px 9px;
+  border: 1px solid var(--a-borde);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--a-tinta);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.superadmin-accion:hover:not(:disabled) { background: var(--a-azul-claro); border-color: var(--a-azul); }
+.superadmin-accion:disabled { cursor: not-allowed; opacity: 0.5; }
+.superadmin-accion--peligro { color: var(--a-rojo); }
+.superadmin-accion--peligro:hover:not(:disabled) { background: var(--a-rojo-claro); border-color: var(--a-rojo); }
+.superadmin-modal .admin-alert-error { margin: 0; }
+.superadmin-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 760px) {
+  .superadmin-topbar { align-items: flex-start; flex-direction: column; }
+  .superadmin-session { width: 100%; justify-content: space-between; }
+  .superadmin-header { align-items: stretch; }
+  .superadmin-header > .btn-primary { align-self: flex-start; }
+  .superadmin-resumen { grid-template-columns: 1fr; gap: 8px; }
+  .superadmin-resumen > div { padding: 12px 14px; }
+  .superadmin-toolbar { align-items: stretch; }
+  .superadmin-filtros { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .superadmin-filtros .admin-input,
+  .superadmin-filtros .admin-select { min-width: 0; width: 100%; }
+  .superadmin-filtros .btn-secondary { grid-column: 1 / -1; justify-content: center; }
+}

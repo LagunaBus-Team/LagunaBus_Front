@@ -1,0 +1,168 @@
+.camion-admin {
+  background: transparent;
+}
+
+.camion-admin > .admin-alert-error {
+  margin-bottom: 16px;
+}
+
+.camion-admin__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(290px, 0.8fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.camion-admin__preview,
+.camion-admin__config {
+  min-width: 0;
+}
+
+.camion-admin__visor {
+  position: relative;
+  min-height: 340px;
+  margin: 18px;
+  overflow: hidden;
+  border: 1.5px solid var(--a-borde);
+  border-radius: 14px;
+  background: #f6f9fc;
+}
+
+.camion-admin__visor .dt-unidad__visor {
+  width: 100%;
+  min-height: 340px;
+  aspect-ratio: 21 / 9;
+}
+
+.camion-admin__form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 22px;
+}
+
+.camion-admin__colores {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.camion-admin__rotulos {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.camion-admin__rotulos legend {
+  margin-bottom: 10px;
+  padding: 0;
+}
+
+.camion-admin__rotulos .admin-input:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.camion-admin__colores legend {
+  margin-bottom: 10px;
+  padding: 0;
+}
+
+.camion-admin__swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.camion-admin__swatch {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--swatch-color);
+  box-shadow: 0 0 0 1px var(--a-borde);
+  cursor: pointer;
+}
+
+.camion-admin__swatch.is-selected {
+  box-shadow: 0 0 0 2px var(--a-rojo);
+}
+
+.camion-admin__swatch:focus-visible,
+.camion-admin__color-input input:focus-visible {
+  outline: 3px solid var(--a-azul-oscuro);
+  outline-offset: 3px;
+}
+
+.camion-admin__swatch:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.camion-admin__color-input {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px;
+  border: 1.5px solid var(--a-azul);
+  border-radius: 10px;
+  background: var(--a-crema);
+}
+
+.camion-admin__color-input input {
+  width: 34px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.camion-admin__color-input input:disabled {
+  cursor: not-allowed;
+}
+
+.camion-admin__color-input output {
+  color: var(--a-tinta);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.camion-admin__success {
+  margin: -4px 0;
+  color: #2e7d32;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.camion-admin__save {
+  justify-content: center;
+}
+
+@media (max-width: 900px) {
+  .camion-admin__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .camion-admin {
+    padding: 20px 16px 32px;
+  }
+
+  .camion-admin__visor,
+  .camion-admin__visor .dt-unidad__visor {
+    min-height: 260px;
+  }
+
+  .camion-admin__form {
+    padding: 18px;
+  }
+}

@@ -1,0 +1,205 @@
+/* =============================================
+   DASHBOARD ADMIN — estadísticas avanzadas
+   ============================================= */
+
+.db-root {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ── Metric card clickable (linked) ── */
+a:has(.metric-card) {
+  display: block;
+  text-decoration: none;
+}
+
+a:has(.metric-card) .metric-card {
+  transition: box-shadow 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+  cursor: pointer;
+}
+
+a:has(.metric-card) .metric-card:hover {
+  box-shadow: 0 4px 18px rgba(31, 78, 140, 0.15);
+  transform: translateY(-2px);
+  border-color: #5FA0D9;
+}
+
+a:has(.metric-card) .metric-card .metric-desc::after {
+  content: ' →';
+  color: #5FA0D9;
+  font-weight: 700;
+}
+
+/* ── Filtros inline dentro del panel ── */
+.db-filtros-inline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.db-filtros__toggle { display: flex; gap: 6px; }
+.db-filtros__mes    { display: flex; gap: 8px; }
+
+.db-select {
+  height: 36px;
+  min-width: 110px;
+  font-size: 0.85rem;
+}
+
+.db-filtros__acciones {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.db-btn-sm {
+  height: 36px;
+  padding: 0 14px;
+  font-size: 0.82rem;
+}
+
+/* ── Filas de gráficas ── */
+.db-charts-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.db-charts-row--full {
+  grid-template-columns: 1fr;
+}
+
+/* ── Tarjeta de gráfica ── */
+.db-chart-card {
+  background: #f8fbff;
+  border: 1.5px solid var(--a-borde);
+  border-radius: 14px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.db-chart-title {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--a-tinta);
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.db-chart-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.db-ver-todas {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--a-azul-oscuro);
+  text-decoration: none;
+  transition: color 0.15s;
+}
+.db-ver-todas:hover { color: var(--a-rojo); }
+
+.db-chart-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 110px;
+  font-size: 0.85rem;
+  color: var(--a-gris);
+  font-style: italic;
+  text-align: center;
+  border: 1.5px dashed var(--a-borde);
+  border-radius: 10px;
+}
+
+/* ── Donut ── */
+.db-donut-wrap {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 16px;
+  align-items: center;
+}
+
+.db-donut-wrap canvas {
+  width: 100% !important;
+  height: auto !important;
+  max-height: 150px;
+}
+
+.db-leyenda {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.db-leyenda__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+}
+
+.db-leyenda__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.db-leyenda__label {
+  flex: 1;
+  color: var(--a-tinta);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.db-leyenda__val {
+  font-weight: 800;
+  color: var(--a-tinta);
+  min-width: 20px;
+  text-align: right;
+}
+
+/* ── Barras y línea ── */
+.db-bar-wrap canvas  { width: 100% !important; max-height: 200px; }
+.db-line-wrap canvas { width: 100% !important; max-height: 200px; }
+
+/* ── Spinner de carga ── */
+.db-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 48px 20px;
+  color: var(--a-gris);
+  font-size: 0.88rem;
+}
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .db-charts-row      { grid-template-columns: 1fr 1fr; }
+  .db-donut-wrap      { grid-template-columns: 120px 1fr; }
+}
+
+@media (max-width: 600px) {
+  .db-charts-row      { grid-template-columns: 1fr; }
+  .db-donut-wrap      { grid-template-columns: 1fr; justify-items: center; }
+  .db-donut-wrap canvas { max-height: 130px; }
+  .db-filtros-inline  { flex-direction: column; align-items: flex-start; }
+  .db-filtros__acciones { margin-left: 0; }
+}

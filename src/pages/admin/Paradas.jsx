@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { apiParadas } from '../../services/apiParadas';
 import { apiRutas } from '../../services/apiRutas';
@@ -12,6 +12,7 @@ const ESTADO_DATO_OPTS = [
   { value: 'verificado', label: 'Verificado' },
 ];
 const VACIA = { nombre: '', coordenadas: '', descripcion: '', estado_dato: 'demo', fuente_dato: '' };
+const NOMINATIM_REVERSE_URL = 'https://nominatim.openstreetmap.org/reverse';
 
 function parsearCoordenadas(texto) {
   if (!texto.trim()) return { latitud: null, longitud: null, error: null };
@@ -35,11 +36,25 @@ function validar(form) {
   return e;
 }
 
+function nombreDesdeDireccion(data) {
+  const direccion = data?.address ?? {};
+  const via = direccion.road ?? direccion.pedestrian ?? direccion.footway
+    ?? direccion.path ?? direccion.cycleway;
+  const zona = direccion.neighbourhood ?? direccion.suburb ?? direccion.city_district
+    ?? direccion.village ?? direccion.town ?? direccion.city;
+  const numero = direccion.house_number ? `${direccion.house_number} ` : '';
+  const nombre = via
+    ? `${numero}${via}${zona && zona !== via ? `, ${zona}` : ''}`
+    : zona ?? data?.display_name?.split(',')[0]?.trim() ?? '';
+  return nombre.slice(0, 200);
+}
+
 const svgP = { viewBox:'0 0 24 24', fill:'none', stroke:'currentColor', strokeLinecap:'round', strokeLinejoin:'round', 'aria-hidden':true };
 const IcoEditar  = () => <svg width="15" height="15" strokeWidth="2" {...svgP}><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>;
 const IcoToggle  = () => <svg width="15" height="15" strokeWidth="2" {...svgP}><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/></svg>;
 const IcoBorrar  = () => <svg width="15" height="15" strokeWidth="2" {...svgP}><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>;
 const IcoMas     = () => <svg width="16" height="16" strokeWidth="2.5" {...svgP}><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>;
+const IcoMapa    = () => <svg width="15" height="15" strokeWidth="2" {...svgP}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>;
 const IcoBuscar  = () => <svg width="16" height="16" strokeWidth="2" {...svgP}><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>;
 const IcoParada  = () => <svg width="32" height="32" strokeWidth="1.5" {...svgP}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>;
 const IcoQuitar  = () => <svg width="13" height="13" strokeWidth="2.5" {...svgP}><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>;
@@ -67,13 +82,105 @@ function ModalParada({ parada, rutaPreseleccionada, todasRutas, onGuardar, onCer
   const [rutaId,      setRutaId]      = useState(rutaPreseleccionada ?? '');
   const [errores,     setErrores]     = useState({});
   const [errorGlobal, setErrorGlobal] = useState('');
+  const [mostrarMapa, setMostrarMapa] = useState(false);
+  const [nombreSugerido, setNombreSugerido] = useState('');
+  const [buscandoNombre, setBuscandoNombre] = useState(false);
+  const [errorNombre, setErrorNombre] = useState('');
+  const geocodeController = useRef(null);
+  const ultimaConsultaNombre = useRef('');
+
+  useEffect(() => () => geocodeController.current?.abort(), []);
 
   const previewCoords = form.coordenadas.trim() ? parsearCoordenadas(form.coordenadas) : null;
+  const puntoSeleccionado = previewCoords && !previewCoords.error
+    ? [previewCoords.latitud, previewCoords.longitud]
+    : null;
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+    if (name === 'nombre' || name === 'coordenadas') {
+      geocodeController.current?.abort();
+      ultimaConsultaNombre.current = '';
+      setBuscandoNombre(false);
+      setNombreSugerido('');
+      setErrorNombre('');
+    }
     setForm(f => ({ ...f, [name]: value }));
     setErrores(prev => ({ ...prev, [name]: '' }));
+    setErrorGlobal('');
+  };
+
+  const solicitarNombre = async (latitud, longitud) => {
+    const clave = `${latitud.toFixed(6)},${longitud.toFixed(6)}`;
+    if (ultimaConsultaNombre.current === clave && (nombreSugerido || buscandoNombre)) return;
+
+    geocodeController.current?.abort();
+    const controller = new AbortController();
+    geocodeController.current = controller;
+    ultimaConsultaNombre.current = clave;
+    setBuscandoNombre(true);
+    setNombreSugerido('');
+    setErrorNombre('');
+
+    try {
+      const params = new URLSearchParams({
+        format: 'jsonv2',
+        lat: String(latitud),
+        lon: String(longitud),
+        zoom: '18',
+        addressdetails: '1',
+        'accept-language': 'es',
+      });
+      const response = await fetch(`${NOMINATIM_REVERSE_URL}?${params}`, {
+        signal: controller.signal,
+        headers: { Accept: 'application/json' },
+      });
+      if (!response.ok) throw new Error('No se pudo consultar OpenStreetMap.');
+      const data = await response.json();
+      if (controller.signal.aborted) return;
+      const nombre = nombreDesdeDireccion(data);
+      if (!nombre) throw new Error('No encontramos una referencia para este punto.');
+
+      setNombreSugerido(nombre);
+      setForm(f => ({
+        ...f,
+        nombre: f.nombre.trim() ? f.nombre : nombre,
+        fuente_dato: f.fuente_dato?.trim() ? f.fuente_dato : 'OpenStreetMap',
+      }));
+      setErrores(prev => ({ ...prev, nombre: '' }));
+    } catch (err) {
+      if (!controller.signal.aborted) {
+        ultimaConsultaNombre.current = '';
+        setErrorNombre(err.message || 'No se pudo obtener el nombre desde el mapa.');
+      }
+    } finally {
+      if (geocodeController.current === controller) {
+        geocodeController.current = null;
+        setBuscandoNombre(false);
+      }
+    }
+  };
+
+  const handleSeleccionarMapa = ({ latitud, longitud }) => {
+    setForm(f => ({
+      ...f,
+      coordenadas: `${latitud.toFixed(6)}, ${longitud.toFixed(6)}`,
+      fuente_dato: f.fuente_dato?.trim() ? f.fuente_dato : 'OpenStreetMap',
+    }));
+    setErrores(prev => ({ ...prev, coordenadas: '' }));
+    setErrorGlobal('');
+    solicitarNombre(latitud, longitud);
+  };
+
+  const handleCoordsBlur = () => {
+    if (guardando || buscandoNombre || !form.coordenadas.trim()) return;
+    const coords = parsearCoordenadas(form.coordenadas);
+    if (!coords.error) solicitarNombre(coords.latitud, coords.longitud);
+  };
+
+  const usarNombreSugerido = () => {
+    setForm(f => ({ ...f, nombre: nombreSugerido }));
+    setErrores(prev => ({ ...prev, nombre: '' }));
     setErrorGlobal('');
   };
 
@@ -108,21 +215,54 @@ function ModalParada({ parada, rutaPreseleccionada, todasRutas, onGuardar, onCer
             {errorGlobal && <div className="admin-alert-error">{errorGlobal}</div>}
 
             <div className="admin-form-group">
-              <label className="admin-label" htmlFor="p-nombre">Nombre *</label>
+              <div className="coords-label-row">
+                <label className="admin-label" htmlFor="p-nombre">Nombre *</label>
+                <button type="button" className="coords-mapa-toggle"
+                  onClick={() => puntoSeleccionado && solicitarNombre(puntoSeleccionado[0], puntoSeleccionado[1])}
+                  disabled={!puntoSeleccionado || buscandoNombre || guardando}>
+                  {buscandoNombre ? 'Buscando…' : 'Sugerir desde el mapa'}
+                </button>
+              </div>
+              <span className="admin-field-hint">Se completa al seleccionar un punto y siempre puedes editarlo.</span>
               <input id="p-nombre" name="nombre"
                 className={`admin-input${errores.nombre ? ' error' : ''}`}
                 value={form.nombre} onChange={handleChange} disabled={guardando} required />
               {errores.nombre && <span className="admin-field-error">{errores.nombre}</span>}
+              {(buscandoNombre || nombreSugerido || errorNombre) && (
+                <div className={`nombre-sugerencia${errorNombre ? ' nombre-sugerencia--error' : ''}`}
+                  aria-live="polite">
+                  <span className="nombre-sugerencia__texto">
+                    {buscandoNombre && 'Buscando el nombre en OpenStreetMap…'}
+                    {!buscandoNombre && errorNombre}
+                    {!buscandoNombre && !errorNombre && nombreSugerido && (
+                      <>Sugerencia de <a href="https://www.openstreetmap.org/copyright"
+                        target="_blank" rel="noreferrer">OpenStreetMap</a>: <strong>{nombreSugerido}</strong></>
+                    )}
+                  </span>
+                  {nombreSugerido && form.nombre.trim() !== nombreSugerido && (
+                    <button type="button" className="nombre-sugerencia__usar" onClick={usarNombreSugerido}>
+                      Usar
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="admin-form-group">
-              <label className="admin-label" htmlFor="p-coords">
-                Coordenadas
-                <span className="admin-field-hint" style={{ marginLeft: 8 }}>pega desde Google Maps</span>
-              </label>
+              <div className="coords-label-row">
+                <label className="admin-label" htmlFor="p-coords">Coordenadas</label>
+                <button type="button" className="coords-mapa-toggle"
+                  onClick={() => setMostrarMapa(v => !v)}
+                  aria-expanded={mostrarMapa}
+                  aria-controls={mostrarMapa ? 'parada-mapa' : undefined}
+                  disabled={guardando}>
+                  <IcoMapa /> {mostrarMapa ? 'Ocultar mapa' : 'Seleccionar en el mapa'}
+                </button>
+              </div>
+              <span className="admin-field-hint">Pega desde Google Maps o selecciona un punto en el mapa.</span>
               <input id="p-coords" name="coordenadas"
                 className={`admin-input${errores.coordenadas ? ' error' : ''}`}
-                value={form.coordenadas} onChange={handleChange} disabled={guardando}
+                value={form.coordenadas} onChange={handleChange} onBlur={handleCoordsBlur} disabled={guardando}
                 placeholder="25.535604739326843, -103.42430765201678"
                 autoComplete="off" spellCheck={false} />
               {errores.coordenadas && <span className="admin-field-error">{errores.coordenadas}</span>}
@@ -131,6 +271,16 @@ function ModalParada({ parada, rutaPreseleccionada, todasRutas, onGuardar, onCer
                   <span className="coords-preview__dot" />
                   Lat {previewCoords.latitud.toFixed(6)} · Lon {previewCoords.longitud.toFixed(6)}
                 </span>
+              )}
+              {mostrarMapa && (
+                <div className="parada-mapa" id="parada-mapa">
+                  <p className="parada-mapa__hint">Haz clic en el mapa para fijar la ubicación y sugerir el nombre de la parada.</p>
+                  <MapaRuta
+                    altura={240}
+                    puntoSeleccionado={puntoSeleccionado}
+                    onSeleccionar={guardando ? null : handleSeleccionarMapa}
+                  />
+                </div>
               )}
             </div>
 
@@ -276,7 +426,6 @@ export default function Paradas() {
   const rutaIdParam = searchParams.get('ruta') ?? '';
 
   const [paradas,         setParadas]         = useState([]);
-  const [total,           setTotal]           = useState(0);
   const [cargando,        setCargando]        = useState(true);
   const [busqueda,        setBusqueda]        = useState('');
   const [filtroActivo,    setFiltroActivo]    = useState('');
@@ -285,6 +434,8 @@ export default function Paradas() {
   const [confirmEliminar, setConfirmEliminar] = useState(null);
   const [paradasTrayecto, setParadasTrayecto] = useState([]);
   const [trayectoVersion, setTrayectoVersion] = useState(0);
+  const [cargandoTrayecto, setCargandoTrayecto] = useState(false);
+  const [errorTrayecto, setErrorTrayecto] = useState('');
 
   const [todasRutas,      setTodasRutas]      = useState([]);
   const [rutaFiltro,      setRutaFiltro]      = useState(rutaIdParam);
@@ -315,11 +466,42 @@ export default function Paradas() {
   }, [rutaFiltro, todasRutas, setSearchParams]);
 
   useEffect(() => {
-    if (!rutaFiltro) { setParadasTrayecto([]); return; }
-    apiRouteStops.paradasDeRuta(rutaFiltro)
-      .then(data => setParadasTrayecto(data.sort((a, b) => a.orden - b.orden)))
-      .catch(() => setParadasTrayecto([]));
+    if (!rutaFiltro) {
+      setParadasTrayecto([]);
+      setCargandoTrayecto(false);
+      setErrorTrayecto('');
+      return undefined;
+    }
+
+    const controller = new AbortController();
+    setParadasTrayecto([]);
+    setCargandoTrayecto(true);
+    setErrorTrayecto('');
+    apiRouteStops.paradasDeRuta(rutaFiltro, { signal: controller.signal })
+      .then(data => {
+        if (!controller.signal.aborted) {
+          setParadasTrayecto([...data].sort((a, b) => a.orden - b.orden));
+        }
+      })
+      .catch(err => {
+        if (!controller.signal.aborted) {
+          setParadasTrayecto([]);
+          setErrorTrayecto(err.message || 'No se pudieron cargar las paradas de la ruta.');
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setCargandoTrayecto(false);
+      });
+
+    return () => controller.abort();
   }, [rutaFiltro, trayectoVersion]);
+
+  const paradasFiltradas = useMemo(() => {
+    if (!rutaFiltro) return paradas;
+    const idsRuta = new Set(paradasTrayecto.map(p => p.id));
+    return paradas.filter(p => idsRuta.has(p.id));
+  }, [paradas, paradasTrayecto, rutaFiltro]);
+  const cargandoLista = cargando || (!!rutaFiltro && cargandoTrayecto);
 
   const cargar = useCallback(async () => {
     setCargando(true);
@@ -329,7 +511,6 @@ export default function Paradas() {
       if (filtroActivo !== '') params.activo = filtroActivo;
       const data = await apiParadas.listar(params);
       setParadas(data.paradas);
-      setTotal(data.total);
     } catch (err) { console.error(err); }
     finally { setCargando(false); }
   }, [busqueda, filtroActivo]);
@@ -393,8 +574,8 @@ export default function Paradas() {
           <div>
             <h2 className="page-title">Catálogo de paradas</h2>
             <p className="page-subtitle">
-              {total} parada{total !== 1 ? 's' : ''} en el sistema
-              {rutaSeleccionada ? ` · Ruta: ${rutaSeleccionada.nombre}` : ''}
+              {paradasFiltradas.length} parada{paradasFiltradas.length !== 1 ? 's' : ''}
+              {rutaSeleccionada ? ` en esta ruta · ${rutaSeleccionada.nombre}` : ' en el sistema'}
             </p>
           </div>
           <button className="btn-primary" onClick={() => setModal({})}>
@@ -433,13 +614,23 @@ export default function Paradas() {
                 </div>
               </div>
 
-              {cargando ? (
+              {errorTrayecto && (
+                <div className="admin-alert-error" style={{ margin: '12px' }} role="alert">
+                  {errorTrayecto}
+                </div>
+              )}
+
+              {cargandoLista ? (
                 <div className="spinner-wrapper"><div className="spinner" /></div>
-              ) : paradas.length === 0 ? (
+              ) : paradasFiltradas.length === 0 ? (
                 <div className="tabla-vacia">
                   <div className="tabla-vacia-icono"><IcoParada /></div>
                   <div className="tabla-vacia-texto">
-                    {busqueda ? 'No se encontraron paradas con ese nombre.' : 'Aún no hay paradas registradas.'}
+                    {busqueda
+                      ? 'No se encontraron paradas con ese nombre.'
+                      : rutaFiltro
+                        ? 'Esta ruta no tiene paradas registradas.'
+                        : 'Aún no hay paradas registradas.'}
                   </div>
                 </div>
               ) : (
@@ -456,7 +647,7 @@ export default function Paradas() {
                       </tr>
                     </thead>
                     <tbody>
-                      {paradas.map(p => (
+                      {paradasFiltradas.map(p => (
                         <tr key={p.id}>
                           <td data-label="Nombre" style={{ fontWeight: 600 }}>{p.nombre}</td>
                           <td data-label="Coordenadas" style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.8rem', color: 'var(--a-gris)' }}>

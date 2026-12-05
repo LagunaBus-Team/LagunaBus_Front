@@ -103,11 +103,86 @@
   margin-bottom: 10px; font-size: 0.85rem; font-weight: 700; color: var(--a-azul-oscuro);
 }
 
+.coords-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.coords-mapa-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 9px;
+  border: 1px solid var(--a-borde);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--a-azul-oscuro);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.coords-mapa-toggle:hover:not(:disabled),
+.coords-mapa-toggle[aria-expanded="true"] {
+  background: var(--a-azul-claro);
+  border-color: var(--a-azul);
+}
+.coords-mapa-toggle:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.parada-mapa {
+  overflow: hidden;
+  border: 1px solid var(--a-borde);
+  border-radius: 9px;
+  background: #fff;
+}
+.parada-mapa__hint {
+  margin: 0;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--a-borde);
+  color: var(--a-gris);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
 .coords-preview {
   display: inline-flex; align-items: center; gap: 5px;
   margin-top: 5px; font-size: 0.78rem; color: #16a34a; font-family: ui-monospace, monospace;
 }
 .coords-preview__dot { width: 7px; height: 7px; border-radius: 50%; background: #16a34a; flex-shrink: 0; }
+
+.nombre-sugerencia {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 7px;
+  padding: 8px 10px;
+  border: 1px solid var(--a-borde);
+  border-radius: 7px;
+  background: var(--a-azul-claro);
+  color: var(--a-gris);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+.nombre-sugerencia__texto { flex: 1; min-width: 0; }
+.nombre-sugerencia__texto strong { color: var(--a-azul-oscuro); }
+.nombre-sugerencia__texto a { color: var(--a-azul-oscuro); font-weight: 700; }
+.nombre-sugerencia--error { border-color: #fecaca; background: #fef2f2; color: #b91c1c; }
+.nombre-sugerencia__usar {
+  flex-shrink: 0;
+  padding: 4px 9px;
+  border: 1px solid var(--a-azul);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--a-azul-oscuro);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.nombre-sugerencia__usar:hover { background: var(--a-azul-claro); }
 
 .ruta-paradas-cta {
   display: flex; align-items: center; justify-content: space-between;

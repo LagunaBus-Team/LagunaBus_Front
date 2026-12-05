@@ -1,7 +1,13 @@
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
+import { tieneAccesoPorRol } from '../../utils/rolesAcceso.js';
 
-function RutaProtegida({ children, requiereRol, destinoSinRol = '/inicio' }) {
+function RutaProtegida({
+  children,
+  requiereRol,
+  excluirRol,
+  destinoSinRol = '/inicio',
+}) {
   const { estaAutenticado, usuario, cargando } = useAuth();
 
   if (cargando) {
@@ -17,8 +23,12 @@ function RutaProtegida({ children, requiereRol, destinoSinRol = '/inicio' }) {
   }
 
   if (requiereRol) {
-    const rolesPermitidos = Array.isArray(requiereRol) ? requiereRol : [requiereRol];
-    if (!rolesPermitidos.includes(usuario?.rol)) {
+    if (!tieneAccesoPorRol(usuario, requiereRol, excluirRol)) {
+      return <Navigate to={destinoSinRol} replace />;
+    }
+  } else if (excluirRol) {
+    const rolesExcluidos = Array.isArray(excluirRol) ? excluirRol : [excluirRol];
+    if (rolesExcluidos.some((rol) => usuario?.roles?.includes(rol))) {
       return <Navigate to={destinoSinRol} replace />;
     }
   }

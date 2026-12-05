@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { apiAuth } from '../services/apiAuth';
 import logoLetras from '../assets/images/logo-letras.svg';
 import '../styles/auth.css';
 
@@ -24,12 +25,19 @@ function IconoOjo({ visible }) {
 }
 
 function Login() {
-  const { login, cargando } = useAuth();
+  const { login, loginConMfa, cargando } = useAuth();
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({ correo: '', contrasena: '' });
   const [error, setError] = useState('');
   const [verContrasena, setVerContrasena] = useState(false);
+
+  // MFA step
+  const [mfaPendiente, setMfaPendiente] = useState(false);
+  const [mfaFactorId, setMfaFactorId] = useState('');
+  const [mfaAccessToken, setMfaAccessToken] = useState('');
+  const [mfaCodigo, setMfaCodigo] = useState('');
+  const [mfaEnviando, setMfaEnviando] = useState(false);
 
   const handleChange = (e) => {
     setError('');
@@ -46,15 +54,65 @@ function Login() {
     }
 
     try {
-      const usuarioAutenticado = await login(formData);
-      if (usuarioAutenticado.rol === 'admin') {
-        navigate('/admin');
+      const resultado = await login(formData);
+
+      // MFA required
+      if (resultado?.requiereMfa) {
+        setMfaFactorId(resultado.factorId);
+        setMfaAccessToken(resultado.accessToken);
+        setMfaPendiente(true);
+        return;
+      }
+
+      if (resultado.rol === 'admin') {
+        navigate(
+          resultado.roles?.includes('application_admin')
+            ? '/superadmin'
+            : '/admin',
+        );
       } else {
         navigate('/inicio');
       }
     } catch (err) {
       setError(err.message || 'Error al iniciar sesión.');
     }
+  };
+
+  const handleMfaCodigoChange = (e) => {
+    const val = e.target.value.replace(/\D/g, '').slice(0, 6);
+    setMfaCodigo(val);
+    setError('');
+    if (val.length === 6) {
+      submitMfa(val);
+    }
+  };
+
+  const submitMfa = async (codigo) => {
+    setMfaEnviando(true);
+    setError('');
+    try {
+      const data = await apiAuth.mfaVerificarLogin(mfaAccessToken, mfaFactorId, codigo);
+      loginConMfa(data.usuario, data.token);
+      if (data.usuario.rol === 'admin') {
+        navigate(
+          data.usuario.roles?.includes('application_admin')
+            ? '/superadmin'
+            : '/admin',
+        );
+      } else {
+        navigate('/inicio');
+      }
+    } catch (err) {
+      setError(err.message || 'Código incorrecto. Intenta de nuevo.');
+      setMfaCodigo('');
+    } finally {
+      setMfaEnviando(false);
+    }
+  };
+
+  const handleMfaSubmit = (e) => {
+    e.preventDefault();
+    if (mfaCodigo.length === 6) submitMfa(mfaCodigo);
   };
 
   return (
@@ -78,60 +136,103 @@ function Login() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="auth-form" noValidate>
-            <div className="form-group">
-              <label htmlFor="correo" className="form-label">Correo electrónico</label>
-              <input
-                type="email"
-                id="correo"
-                name="correo"
-                className="form-input"
-                value={formData.correo}
-                onChange={handleChange}
-                autoComplete="email"
-                disabled={cargando}
-                required
-              />
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="contrasena" className="form-label">Contraseña</label>
-              <div className="input-password-wrapper">
+          {mfaPendiente ? (
+            <form onSubmit={handleMfaSubmit} noValidate className="auth-form">
+              <p style={{ margin: '0 0 12px', fontSize: '0.95rem', color: '#5B6578', textAlign: 'center' }}>
+                Ingresa el código de 6 dígitos de tu aplicación de autenticación.
+              </p>
+              <div className="form-group">
+                <label htmlFor="mfa-codigo" className="form-label" style={{ textAlign: 'center' }}>
+                  Código de verificación
+                </label>
                 <input
-                  type={verContrasena ? 'text' : 'password'}
-                  id="contrasena"
-                  name="contrasena"
-                  className="form-input form-input--password"
-                  value={formData.contrasena}
+                  id="mfa-codigo"
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  maxLength={6}
+                  className="form-input"
+                  value={mfaCodigo}
+                  onChange={handleMfaCodigoChange}
+                  disabled={mfaEnviando}
+                  autoComplete="one-time-code"
+                  style={{ textAlign: 'center', letterSpacing: '0.3em', fontSize: '1.5rem', fontFamily: 'ui-monospace, monospace' }}
+                />
+              </div>
+              <button type="submit" className="btn-auth" disabled={mfaEnviando || mfaCodigo.length < 6}>
+                {mfaEnviando ? 'Verificando…' : 'Verificar'}
+              </button>
+              <div className="auth-footer">
+                <button
+                  type="button"
+                  style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+                  className="auth-link"
+                  onClick={() => { setMfaPendiente(false); setError(''); setMfaCodigo(''); }}
+                >
+                  ← Volver
+                </button>
+              </div>
+            </form>
+          ) : (
+            <form onSubmit={handleSubmit} method="post" className="auth-form" noValidate>
+              <div className="form-group">
+                <label htmlFor="correo" className="form-label">Correo electrónico</label>
+                <input
+                  type="email"
+                  id="correo"
+                  name="correo"
+                  className="form-input"
+                  value={formData.correo}
                   onChange={handleChange}
-                  autoComplete="current-password"
+                  autoComplete="username"
                   disabled={cargando}
                   required
                 />
-                <button
-                  type="button"
-                  className="btn-toggle-password"
-                  onClick={() => setVerContrasena(v => !v)}
-                  aria-label={verContrasena ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-                  disabled={cargando}
-                >
-                  <IconoOjo visible={verContrasena} />
-                </button>
               </div>
-            </div>
 
-            <button type="submit" className="btn-auth" disabled={cargando}>
-              {cargando ? 'Verificando…' : 'Iniciar sesión'}
-            </button>
+              <div className="form-group">
+                <label htmlFor="contrasena" className="form-label">Contraseña</label>
+                <div className="input-password-wrapper">
+                  <input
+                    type={verContrasena ? 'text' : 'password'}
+                    id="contrasena"
+                    name="contrasena"
+                    className="form-input form-input--password"
+                    value={formData.contrasena}
+                    onChange={handleChange}
+                    autoComplete="current-password"
+                    disabled={cargando}
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="btn-toggle-password"
+                    onClick={() => setVerContrasena(v => !v)}
+                    aria-label={verContrasena ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                    disabled={cargando}
+                  >
+                    <IconoOjo visible={verContrasena} />
+                  </button>
+                </div>
+              </div>
 
-            <div className="auth-footer">
-              <span>¿No tienes cuenta? </span>
-              <Link to="/registro" className="auth-link">Regístrate aquí</Link>
-            </div>
-            <div className="auth-footer">
-              <Link to="/rutas" className="auth-link">Consultar rutas sin iniciar sesión</Link>
-            </div>
-          </form>
+              <div className="auth-footer" style={{ marginTop: '-4px', marginBottom: '4px' }}>
+                <Link to="/olvide-contrasena" className="auth-link">¿Olvidaste tu contraseña?</Link>
+              </div>
+
+              <button type="submit" className="btn-auth" disabled={cargando}>
+                {cargando ? 'Verificando…' : 'Iniciar sesión'}
+              </button>
+
+              <div className="auth-footer">
+                <span>¿No tienes cuenta? </span>
+                <Link to="/registro" className="auth-link">Regístrate aquí</Link>
+              </div>
+              <div className="auth-footer">
+                <Link to="/rutas" className="auth-link">Consultar rutas sin iniciar sesión</Link>
+              </div>
+            </form>
+          )}
         </div>
       </div>
     </div>

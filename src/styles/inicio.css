@@ -202,6 +202,18 @@
   font-weight: 800;
 }
 
+.iu-sidebar__avatar,
+.iu-topbar__avatar { overflow: hidden; }
+
+.iu-sidebar__avatar img,
+.iu-topbar__avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
 .iu-topbar__salir {
   display: grid;
   place-items: center;
@@ -340,6 +352,42 @@
   box-shadow: var(--iu-sombra);
 }
 
+.iu-mapa__vacio {
+  display: flex;
+  min-height: 360px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 32px;
+  background-color: var(--iu-azul-claro);
+  background-image:
+    linear-gradient(rgba(95,160,217,0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(95,160,217,0.08) 1px, transparent 1px);
+  background-size: 32px 32px;
+  color: var(--iu-gris);
+  text-align: center;
+}
+
+.iu-mapa__vacio svg { color: var(--iu-azul-osc); }
+.iu-mapa__vacio strong { color: var(--iu-tinta); font-size: 1rem; }
+.iu-mapa__vacio span { max-width: 320px; font-size: 0.88rem; line-height: 1.5; }
+.iu-mapa__vacio--error { color: var(--iu-rojo-osc); }
+
+.iu-mapa__desvio { padding: 12px 12px 0; background: #fff; }
+.iu-mapa__desvio .desvio-aviso { margin: 0; }
+
+.iu-mapa__aviso {
+  margin: 0;
+  padding: 10px 14px;
+  background: var(--iu-azul-claro);
+  color: var(--iu-azul-osc);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: center;
+}
+.iu-mapa__aviso--error { background: var(--iu-rojo-claro); color: var(--iu-rojo-osc); }
+
 .iu-mapa__badge {
   display: inline-flex;
   align-items: center;
@@ -367,6 +415,10 @@
 .iu-ruta-card:hover {
   box-shadow: 0 6px 20px rgba(27,34,54,0.12);
   transform: translateY(-1px);
+}
+.iu-ruta-card.is-selected {
+  outline: 2px solid var(--iu-azul-osc);
+  outline-offset: 2px;
 }
 
 .iu-ruta-card__barra {
@@ -409,6 +461,10 @@
   transition: filter 0.15s;
 }
 .iu-btn--activo  { background: var(--iu-amarillo); color: var(--iu-tinta); cursor: default; }
+.iu-btn--mapa { background: var(--iu-azul-claro); color: var(--iu-azul-osc); }
+.iu-btn--mapa:hover { filter: brightness(0.95); }
+.iu-btn--mapa.is-active { background: var(--iu-azul-osc); color: #fff; }
+.iu-btn--mapa:focus-visible { outline: 3px solid rgba(46,120,184,0.35); outline-offset: 2px; }
 .iu-btn--detalle { background: var(--iu-amarillo); color: var(--iu-tinta); }
 .iu-btn--detalle:hover { filter: brightness(0.94); }
 .iu-btn--publicar {
