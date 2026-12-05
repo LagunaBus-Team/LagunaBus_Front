@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
@@ -35,6 +37,15 @@ export default function AdminLayout() {
   const info = TITULOS[pathname.replace(/\/$/, '')] ?? TITULOS['/admin'];
 
   const [colapsado, setColapsado] = useState(false);
+  const [menuMovil, setMenuMovil] = useState(false);
+
+  // Cierra el menú móvil al navegar a otra sección
+  useEffect(() => { setMenuMovil(false); }, [pathname]);
+
+  const alternarMenu = () => {
+    if (window.matchMedia('(max-width: 768px)').matches) setMenuMovil(v => !v);
+    else setColapsado(v => !v);
+  };
 
   const handleLogout = async () => { await logout(); navigate('/login'); };
 
@@ -43,15 +54,16 @@ export default function AdminLayout() {
     .split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 
   return (
-    <div className={`admin-layout${colapsado ? ' sidebar-colapsado' : ''}`}>
+    <div className={`admin-layout${colapsado ? ' sidebar-colapsado' : ''}${menuMovil ? ' menu-movil-abierto' : ''}`}>
 
       <aside className="admin-sidebar" aria-label="Menú de navegación">
 
         <div className="sidebar-logo">
           <button
             className="sidebar-toggle"
-            onClick={() => setColapsado(v => !v)}
+            onClick={alternarMenu}
             aria-label={colapsado ? 'Expandir menú' : 'Colapsar menú'}
+            aria-expanded={menuMovil}
             title={colapsado ? 'Expandir menú' : 'Colapsar menú'}
           >
             <IconoMenu />

@@ -491,7 +491,7 @@ export default function Rutas() {
             {errorForm && <p className="rutas-api-message rutas-api-message--error">{errorForm}</p>}
             <form onSubmit={guardar} className="rutas-route-form">
               <div className="rutas-form-grid rutas-form-grid--three">
-                <label className="rutas-field" style={{ gridColumn:'1/3' }}>Nombre de la ruta
+                <label className="rutas-field rutas-field--ancho">Nombre de la ruta
                   <input name="nombre" value={valores.nombre} onChange={cambiarCampo} required maxLength="200" />
                 </label>
                 <label className="rutas-field">Código
@@ -691,7 +691,7 @@ export default function Rutas() {
 
               <div className="rutas-route-form" style={{ marginTop: 0 }}>
                 <div className="rutas-form-grid rutas-form-grid--three">
-                  <label className="rutas-field" style={{ gridColumn:'1/3' }}>Nombre de la ruta
+                  <label className="rutas-field rutas-field--ancho">Nombre de la ruta
                     <div className="rutas-field-valor">{valores.nombre || '—'}</div>
                   </label>
                   <label className="rutas-field">Código
@@ -891,10 +891,7 @@ export default function Rutas() {
               </section>
             )}
 
-            <div className="rutas-admin__card"
-              style={{ display:'flex', alignItems:'center', justifyContent:'space-between',
-                gap:16, padding:'14px 18px', background:'var(--route-blue-light)',
-                borderColor:'var(--route-blue-border)' }}>
+            <div className="rutas-admin__card rutas-admin__cta-paradas">
               <div style={{ display:'flex', alignItems:'center', gap:12 }}>
                 <span style={{ width:36, height:36, borderRadius:9, background:'var(--route-blue)',
                   color:'#fff', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
